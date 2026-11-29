@@ -56,6 +56,8 @@
   }
 
   * { box-sizing: border-box; }
+  /* Keep anchors and keyboard focus clear of the sticky filter bar. */
+  html { scroll-padding-top: 72px; }
   body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; }
   main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; display: flex; flex-direction: column; gap: 40px; }
   h1 { font-size: 28px; line-height: 1.2; font-weight: 600; margin: 0; text-wrap: balance; }
@@ -126,6 +128,7 @@
   details.table-view table { margin-top: 8px; }
   footer { color: var(--ink-2); font-size: 13px; border-top: 1px solid var(--border); padding-top: 16px; }
   [hidden] { display: none !important; }
+  p.muted:empty { display: none; }
 </style>
 </head>
 <body>
@@ -193,7 +196,7 @@
             <tbody id="podio"></tbody>
           </table>
         </div>
-        <p class="muted">Na Millennium bim a lista não indica o país.</p>
+        <p class="muted" id="podio-nota"></p>
       </div>
       <div class="panel">
         <h3>Escalões</h3>
@@ -203,7 +206,7 @@
             <tbody id="escaloes"></tbody>
           </table>
         </div>
-        <p class="muted">Na FNB e na Corrida Azul os escalões são de idade. Na Millennium bim são os escalões da organização.</p>
+        <p class="muted" id="escaloes-nota"></p>
       </div>
     </div>
   </section>
@@ -242,9 +245,9 @@
   const SVG = 'http://www.w3.org/2000/svg';
   const TIPOS = { corrida: 'Corrida', caminhada: 'Caminhada', deficiencia: 'Atletas com deficiência' };
   const CORRIDAS = [
-    { id: 'bim', nome: 'Corrida Millennium bim', data: '25 de outubro', nota: 'A caminhada de 7 km não teve cronometragem. A lista inclui quem não partiu.' },
-    { id: 'fnb', nome: 'FNB Maputo 10K', data: '15 de novembro', nota: 'A lista publicada só tem quem chegou ao fim. Não houve caminhada.' },
-    { id: 'azul', nome: 'Corrida Azul Standard Bank', data: '29 de novembro', nota: 'A lista publicada só tem quem chegou ao fim.' },
+    { id: 'bim', nome: 'Corrida Millennium bim', data: '25 de outubro', nota: 'A lista publicada inclui quem se inscreveu e não partiu.' },
+    { id: 'fnb', nome: 'FNB Maputo 10K', data: '15 de novembro', nota: 'A lista publicada só tem quem chegou ao fim, por isso não se sabe quantos se inscreveram.' },
+    { id: 'azul', nome: 'Corrida Azul Standard Bank', data: '29 de novembro', nota: 'A lista publicada só tem quem chegou ao fim, por isso não se sabe quantos se inscreveram.' },
   ];
   const state = { tipo: 'corrida', prova: 'bim-14' };
 
@@ -261,6 +264,16 @@
     if (m[4]) return `${g} ${m[2]}+ anos`;
     if (m[2] === '1') return `${g} até ${m[3]} anos`;
     return `${g} ${m[2]}–${m[3]} anos`;
+  };
+  // Sort key for age groups: men first, then group name, then age (an upper "mais de 40" after "menos de 40").
+  const escKey = (c) => {
+    const age = /^([MW])(\d+)/.exec(c);
+    if (age) return [age[1] === 'M' ? 0 : 1, '', +age[2]];
+    const g = /fem/i.test(c) ? 1 : /mascul/i.test(c) ? 0 : 2;
+    const n = /(\d+)/.exec(c);
+    const upper = /mais de|maior de|>/i.test(c) ? 0.5 : 0;
+    const group = c.split(/\s*[-(]|\s+(?=mascul|fem)/i)[0].trim();
+    return [g, group, n ? +n[1] + upper : -1];
   };
   const el = (tag, attrs = {}, text) => {
     const n = document.createElement(tag);
@@ -331,13 +344,21 @@
       const main = rs.find((r) => +r.principal === 1) || rs[0];
       const t = sum(rs, 'com_tempo'), w = sum(rs, 'mulheres');
       const dists = [...new Set(rs.map((r) => shortDist(r.distancia)))].join(', ');
+      const na = sum(rs, 'na_lista');
       const head = el('div');
+      if (!t) {
+        // A list without any times (Millennium bim walk): show who signed up, not a misleading zero.
+        head.append(el('div', { class: 'big' }, int(na)), el('div', { class: 'muted' }, 'inscritos · ' + dists + ' · sem cronometragem'));
+        card.append(head, el('p', { class: 'muted' }, 'A caminhada não teve cronometragem: a lista só tem os nomes de quem se inscreveu.'));
+        return card;
+      }
       head.append(el('div', { class: 'big' }, int(t)), el('div', { class: 'muted' }, 'atletas com tempo · ' + dists));
       const kv = el('dl', { class: 'kv' });
       const md = shortDist(main.distancia);
-      [['Nomes na lista', int(sum(rs, 'na_lista'))], ['Mulheres entre quem tem tempo', t ? pct((100 * w) / t) : '—'],
-        ['Vencedor · ' + md, main.vencedor_m || '—'], ['Vencedora · ' + md, main.vencedora_f || '—']]
-        .forEach(([k, v]) => kv.append(el('dt', {}, k), el('dd', {}, v)));
+      // Only lists that also publish non-finishers say how many signed up.
+      const rows = na > t ? [['Inscritos na lista', int(na)], ['Chegaram com tempo', pct((100 * t) / na)]] : [];
+      rows.push(['Mulheres entre quem tem tempo', pct((100 * w) / t)], ['Vencedor · ' + md, main.vencedor_m || '—'], ['Vencedora · ' + md, main.vencedora_f || '—']);
+      rows.forEach(([k, v]) => kv.append(el('dt', {}, k), el('dd', {}, v)));
       card.append(head, kv, el('p', { class: 'muted' }, c.nota));
       return card;
     }));
@@ -464,6 +485,7 @@
   function drawPodio() {
     const tb = document.getElementById('podio');
     const rs = D.podio.filter((r) => r.id === state.prova);
+    document.getElementById('podio-nota').textContent = state.prova.startsWith('bim') ? 'A lista da Millennium bim não indica o país.' : '';
     if (!rs.length) { tb.replaceChildren(el('tr')); tb.firstChild.append(el('td', { colspan: 5, class: 'muted' }, 'Sem tempos nesta prova.')); return; }
     tb.replaceChildren(...rs.map((r) => {
       const tr = el('tr');
@@ -475,7 +497,12 @@
 
   function drawEscaloes() {
     const tb = document.getElementById('escaloes');
-    const rs = D.escaloes.filter((r) => r.id === state.prova).sort((a, b) => escName(a.escalao).localeCompare(escName(b.escalao), 'pt'));
+    const rs = D.escaloes.filter((r) => r.id === state.prova).sort((a, b) => {
+      const ka = escKey(a.escalao), kb = escKey(b.escalao);
+      return ka[0] - kb[0] || ka[1].localeCompare(kb[1], 'pt') || ka[2] - kb[2];
+    });
+    document.getElementById('escaloes-nota').textContent = state.prova.startsWith('bim')
+      ? 'Escalões definidos pela organização: categoria, género e idade.' : 'Escalões de idade.';
     if (!rs.length) { tb.replaceChildren(el('tr')); tb.firstChild.append(el('td', { colspan: 5, class: 'muted' }, 'Sem tempos nesta prova.')); return; }
     tb.replaceChildren(...rs.map((r) => {
       const tr = el('tr');
@@ -504,7 +531,7 @@
   // ---------- wiring ----------
   function drawProva() { drawResumo(); drawHist(); drawPodio(); drawEscaloes(); }
   function drawAll() {
-    drawHeader(); drawCards(); drawRitmo(); drawSelect(); drawProva();
+    drawHeader(); drawCards(); drawRitmo(); drawSelect(); drawProva(); drawFunil();
     document.getElementById('chegadas').hidden = state.tipo !== 'corrida';
   }
   function saveHash() { history.replaceState(null, '', '#' + state.tipo + '/' + state.prova); }
