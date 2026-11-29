@@ -39,8 +39,9 @@
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.5; }
   main { max-width: 620px; margin: 0 auto; padding: 0 16px 64px; }
-  .scene { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 48px 0; border-bottom: 1px solid var(--grid); }
-  .hero { min-height: 92vh; }
+  /* Sections take the height of their content; only the opening fills most of the screen. */
+  .scene { display: flex; flex-direction: column; gap: 18px; padding: 48px 0; border-bottom: 1px solid var(--grid); }
+  .hero { min-height: 78vh; justify-content: center; }
   .hero h1 { font-size: clamp(40px, 11vw, 66px); line-height: 1.02; margin: 0; letter-spacing: -0.02em; }
   .hero .hook { font-size: 21px; }
   .brands { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -50,7 +51,8 @@
   .logo-bim { filter: var(--logo-filter); }
   .kicker { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
   .kicker::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent, var(--ink-2)); }
-  .chapter { min-height: 64vh; }
+  /* A new chapter gets a little more room above it, to mark the change of race. */
+  .chapter { padding-top: 72px; }
   .chapter .head { display: flex; align-items: center; gap: 14px; }
   .chapter .head .logo { height: 44px; }
 
