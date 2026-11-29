@@ -1,0 +1,4 @@
+# Only the page goes to git. Data with full name lists, scripts and sources stay local.
+/*
+!/index.html
+!/.gitignore

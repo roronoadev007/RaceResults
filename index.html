@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultados Corridas 2026</title>
+<meta name="description" content="Resultados da Corrida Millennium bim, da FNB Maputo 10K e da Corrida Azul Standard Bank de 2026: participação, ritmos, pódios e escalões.">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --axis: #c3c2b7;
+    --border: rgba(11, 11, 11, 0.10);
+    --m: #2a78d6;
+    --f: #eb6834;
+    --m-soft: #86b6ef;
+    --rest: #c3c2b7;
+    --warn: #fab219;
+    --radius: 10px;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d;
+      --surface: #1a1a19;
+      --ink: #f0efec;
+      --ink-2: #c3c2b7;
+      --grid: #2c2c2a;
+      --axis: #383835;
+      --border: rgba(255, 255, 255, 0.10);
+      --m: #3987e5;
+      --f: #d95926;
+      --m-soft: #184f95;
+      --rest: #52514e;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #f0efec;
+    --ink-2: #c3c2b7;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --border: rgba(255, 255, 255, 0.10);
+    --m: #3987e5;
+    --f: #d95926;
+    --m-soft: #184f95;
+    --rest: #52514e;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; display: flex; flex-direction: column; gap: 40px; }
+  h1 { font-size: 28px; line-height: 1.2; font-weight: 600; margin: 0; text-wrap: balance; }
+  h2 { font-size: 19px; line-height: 1.3; font-weight: 600; margin: 0; text-wrap: balance; }
+  h3 { font-size: 15px; font-weight: 600; margin: 0; }
+  p { margin: 0; max-width: 72ch; }
+  a { color: inherit; }
+  .muted { color: var(--ink-2); font-size: 13px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .lede { font-size: 17px; }
+  .head { display: flex; flex-direction: column; gap: 8px; }
+  section { display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin-top: 110px; }
+
+  .filter { position: sticky; top: 0; z-index: 5; background: var(--page); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; border-bottom: 1px solid var(--border); margin-bottom: -16px; }
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+  .seg button { font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 0; padding: 7px 14px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed="true"] { font-weight: 600; box-shadow: inset 0 -3px 0 var(--m); }
+  .seg button:hover { background: var(--grid); }
+  @media (max-width: 480px) {
+    #tipo-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .seg button { font-size: 13px; padding: 7px 10px; }
+  }
+  .seg button:focus-visible, select:focus-visible { outline: 2px solid var(--m); outline-offset: -2px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .card .date { color: var(--ink-2); font-size: 13px; margin-top: -8px; }
+  .big { font-size: 34px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; margin: 0; }
+  .kv dt { color: var(--ink-2); }
+  .kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .card.empty .big { color: var(--muted); }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--ink-2); }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .chart { position: relative; min-width: 0; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart text { font-family: var(--font); font-size: 12px; fill: var(--muted); }
+  .chart text.lbl { fill: var(--ink); font-size: 13px; }
+  .chart text.val { fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .tip { position: absolute; pointer-events: none; z-index: 4; background: var(--surface); color: var(--ink); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15); border-radius: 8px; padding: 8px 10px; font-size: 13px; max-width: 280px; }
+  .tip b { display: block; margin-bottom: 2px; }
+  .empty-msg { color: var(--ink-2); font-size: 14px; padding: 24px 0; }
+
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; max-width: 100%; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .two > * { min-width: 0; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink-2); font-weight: 600; }
+  td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .flag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+  .flag::before { content: ""; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--warn); }
+  .note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--ink-2); max-width: 80ch; }
+  .note::before { content: ""; flex: none; margin-top: 4px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--warn); }
+  .note:empty { display: none; }
+
+  .funnel { display: flex; height: 28px; border-radius: 6px; overflow: hidden; gap: 2px; }
+  .funnel > div { min-width: 2px; }
+
+  details.table-view summary, details.notes summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
+  details.notes summary { font-size: 15px; color: var(--ink); font-weight: 600; }
+  details.notes ul { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 80ch; font-size: 14px; }
+  details.table-view table { margin-top: 8px; }
+  footer { color: var(--ink-2); font-size: 13px; border-top: 1px solid var(--border); padding-top: 16px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <h1>Resultados das corridas de 2026</h1>
+    <p class="lede" id="lede">—</p>
+    <p class="muted">Corrida Millennium bim (25 out) · FNB Maputo 10K – Corrida das Acácias (15 nov) · Corrida Azul Standard Bank (29 nov). Dados das listas oficiais de resultados.</p>
+  </header>
+
+  <div class="filter" id="filtro">
+    <span class="muted" id="tipo-lbl">Mostrar</span>
+    <div class="seg" role="group" aria-labelledby="tipo-lbl">
+      <button type="button" data-tipo="corrida" aria-pressed="true">Corrida</button>
+      <button type="button" data-tipo="caminhada" aria-pressed="false">Caminhada</button>
+      <button type="button" data-tipo="deficiencia" aria-pressed="false">Atletas com deficiência</button>
+    </div>
+  </div>
+  <p class="muted" style="margin-top: -24px">Cada categoria é contada à parte: os números nunca juntam corredores, caminhantes e cadeiras de rodas.</p>
+
+  <section aria-label="Resumo por corrida">
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="ritmo">
+    <h2>Ritmo por prova: metade dos atletas fica dentro da barra grossa</h2>
+    <p class="muted">Minutos por quilómetro. A barra grossa vai do quartil mais rápido ao mais lento (25% a 75%), a linha fina dos 10% aos 90%, e o ponto marca a mediana, escrita à direita. Mais à esquerda é mais rápido.</p>
+    <div class="panel">
+      <div class="legend"><span><span class="sw" style="background: var(--m)"></span>Homens</span><span><span class="sw" style="background: var(--f)"></span>Mulheres</span></div>
+      <div class="chart" id="ritmo-chart"></div>
+      <p class="note" id="ritmo-nota"></p>
+      <details class="table-view">
+        <summary>Ver os valores em tabela</summary>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Prova</th><th>Género</th><th class="r">Atletas</th><th class="r">10%</th><th class="r">25%</th><th class="r">Mediana</th><th class="r">75%</th><th class="r">90%</th><th class="r">Tempo mediano</th></tr></thead>
+            <tbody id="ritmo-tabela"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="prova">
+    <h2>Explorar uma prova</h2>
+    <div class="controls">
+      <label for="sel-prova" class="muted">Prova</label>
+      <select id="sel-prova"></select>
+    </div>
+    <p id="prova-resumo">—</p>
+    <p class="note" id="prova-nota"></p>
+
+    <div class="panel">
+      <h3>Quantos atletas chegaram em cada intervalo de 5 minutos</h3>
+      <div class="legend"><span><span class="sw" style="background: var(--m)"></span>Homens</span><span><span class="sw" style="background: var(--f)"></span>Mulheres</span></div>
+      <div class="chart" id="hist-chart"></div>
+    </div>
+
+    <div class="two">
+      <div class="panel">
+        <h3>Pódio</h3>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Género</th><th class="r">Pos.</th><th>Atleta</th><th class="r">Tempo</th><th>País</th></tr></thead>
+            <tbody id="podio"></tbody>
+          </table>
+        </div>
+        <p class="muted">Na Millennium bim a lista não indica o país.</p>
+      </div>
+      <div class="panel">
+        <h3>Escalões</h3>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Escalão</th><th class="r">Atletas</th><th class="r">Melhor</th><th class="r">Mediana</th><th>Vencedor</th></tr></thead>
+            <tbody id="escaloes"></tbody>
+          </table>
+        </div>
+        <p class="muted">Na FNB e na Corrida Azul os escalões são de idade. Na Millennium bim são os escalões da organização.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="chegadas">
+    <h2>Millennium bim 14 km: quem estava na lista e quem chegou</h2>
+    <p class="muted">Só a Millennium bim publica também quem não partiu ou não teve tempo final. A FNB e a Corrida Azul publicam só quem terminou, por isso não dá para comparar a taxa de chegada.</p>
+    <div class="panel">
+      <div class="funnel" id="funil" role="img"></div>
+      <dl class="kv" id="funil-kv" style="max-width: 440px"></dl>
+    </div>
+  </section>
+
+  <details class="notes">
+    <summary>De onde vêm os dados e o que ter em conta</summary>
+    <ul>
+      <li>Millennium bim: <a href="https://results.finishtime.co.za/results.aspx?CId=35&amp;RId=8139">results.finishtime.co.za</a>. FNB 10K: <a href="https://live.ultimate.dk/desktop/front/index.php?eventid=7421&amp;ignoreuseragent=true">live.ultimate.dk, evento 7421</a>. Corrida Azul: <a href="https://live.ultimate.dk/desktop/front/index.php?eventid=8185&amp;ignoreuseragent=true">live.ultimate.dk, evento 8185</a>. Os dados foram lidos a 29 de novembro de 2026.</li>
+      <li>O tempo usado é o tempo oficial de cada lista. Os ritmos são o tempo a dividir pela distância (21,0975 km na meia-maratona).</li>
+      <li>Esta página só tem números resumidos e os pódios. As listas completas, com todos os nomes, não estão incluídas.</li>
+      <li>Categorias: <b>corrida</b> são as provas de 10, 12, 14 e 21 km; <b>caminhada</b> são os 7 km da Millennium bim e da Corrida Azul; <b>atletas com deficiência</b> são os 9 km da Millennium bim, os 3,5 km da FNB e o grupo separado dos 7 km da Corrida Azul.</li>
+      <li>A Corrida Azul publicou caminhantes, triciclos e cadeiras de rodas na mesma lista de 7 km, sem os distinguir. Os 7 atletas que também aparecem na prova inclusiva da FNB foram passados para "atletas com deficiência" (um deles com outra grafia: Mario Muhandola na Corrida Azul, Mario Muendola na FNB). Pode haver outros atletas com deficiência que não foi possível identificar, e alguns participantes da caminhada correram (o tempo mais rápido é 37:53).</li>
+      <li>Os 7 km da Millennium bim não tiveram tempos.</li>
+      <li>Corrida Azul, 21 km veteranos: os primeiros tempos (por exemplo 1:01:15 numa mulher) são mais rápidos do que os vencedores federados e do que é plausível numa meia-maratona. É provável que haja erros de cronometragem ou de percurso. Estão marcados no pódio e devem ser confirmados com a organização.</li>
+      <li>Corrida Azul: nos 21 km veteranos aparecem escalões de idade abaixo dos 40 anos, e há nomes que parecem estar no género errado. Os escalões desta prova devem ser lidos com cuidado.</li>
+      <li>Alguns nomes aparecem nas três corridas com grafias diferentes (por exemplo Abdenico/Abednico Mashaba). Esta página não junta atletas entre corridas.</li>
+    </ul>
+  </details>
+
+  <footer>Página independente, sem ligação às organizações nem aos patrocinadores. Os números resumem as listas públicas de resultados.</footer>
+</main>
+
+<script id="dados" type="application/json">{"provas":[{"id":"bim-14","corrida_id":"bim","tipo":"corrida","tipo_nome":"Corrida","principal":1,"corrida":"Corrida Millennium bim","data":"2026-10-25","distancia":"14 km","km":14.0,"na_lista":1947,"com_tempo":1088,"homens":723,"mulheres":365,"pct_mulheres":34,"nao_partiram":730,"sem_tempo_final":129,"vencedor_m":"0:43:57","vencedora_f":"0:57:24","nota":"","fonte":"results.finishtime.co.za (CId=35, RId=8139)"},{"id":"bim-9","corrida_id":"bim","tipo":"deficiencia","tipo_nome":"Atletas com deficiência","principal":1,"corrida":"Corrida Millennium bim","data":"2026-10-25","distancia":"9 km · cadeiras de rodas e triciclos","km":9.0,"na_lista":38,"com_tempo":20,"homens":11,"mulheres":9,"pct_mulheres":45,"nao_partiram":16,"sem_tempo_final":2,"vencedor_m":"0:30:56","vencedora_f":"0:51:26","nota":"","fonte":"results.finishtime.co.za (CId=35, RId=8139)"},{"id":"bim-7","corrida_id":"bim","tipo":"caminhada","tipo_nome":"Caminhada","principal":1,"corrida":"Corrida Millennium bim","data":"2026-10-25","distancia":"7 km · caminhada","km":7.0,"na_lista":999,"com_tempo":0,"homens":0,"mulheres":0,"pct_mulheres":"","nao_partiram":999,"sem_tempo_final":"","vencedor_m":"","vencedora_f":"","nota":"Caminhada sem cronometragem","fonte":"results.finishtime.co.za (CId=35, RId=8139)"},{"id":"fnb-10","corrida_id":"fnb","tipo":"corrida","tipo_nome":"Corrida","principal":1,"corrida":"FNB Maputo 10K","data":"2026-11-15","distancia":"10 km","km":10.0,"na_lista":2598,"com_tempo":2598,"homens":1400,"mulheres":1198,"pct_mulheres":46,"nao_partiram":"","sem_tempo_final":"","vencedor_m":"0:35:50","vencedora_f":"0:40:12","nota":"","fonte":"live.ultimate.dk (eventid=7421)"},{"id":"fnb-3_5","corrida_id":"fnb","tipo":"deficiencia","tipo_nome":"Atletas com deficiência","principal":1,"corrida":"FNB Maputo 10K","data":"2026-11-15","distancia":"3,5 km · cadeiras de rodas e triciclos","km":3.5,"na_lista":8,"com_tempo":8,"homens":5,"mulheres":3,"pct_mulheres":38,"nao_partiram":"","sem_tempo_final":"","vencedor_m":"0:22:31","vencedora_f":"0:39:19","nota":"","fonte":"live.ultimate.dk (eventid=7421)"},{"id":"azul-21f","corrida_id":"azul","tipo":"corrida","tipo_nome":"Corrida","principal":1,"corrida":"Corrida Azul","data":"2026-11-29","distancia":"21 km · federados","km":21.0975,"na_lista":102,"com_tempo":102,"homens":63,"mulheres":39,"pct_mulheres":38,"nao_partiram":"","sem_tempo_final":"","vencedor_m":"1:06:33","vencedora_f":"1:10:31","nota":"","fonte":"live.ultimate.dk (eventid=8185)"},{"id":"azul-21v","corrida_id":"azul","tipo":"corrida","tipo_nome":"Corrida","principal":0,"corrida":"Corrida Azul","data":"2026-11-29","distancia":"21 km · veteranos (40+)","km":21.0975,"na_lista":312,"com_tempo":312,"homens":217,"mulheres":95,"pct_mulheres":30,"nao_partiram":"","sem_tempo_final":"","vencedor_m":"1:03:30","vencedora_f":"1:01:15","nota":"Alguns tempos mais rápidos que os dos federados: verificar","fonte":"live.ultimate.dk (eventid=8185)"},{"id":"azul-12p","corrida_id":"azul","tipo":"corrida","tipo_nome":"Corrida","principal":0,"corrida":"Corrida Azul","data":"2026-11-29","distancia":"12 km · populares","km":12.0,"na_lista":799,"com_tempo":799,"homens":310,"mulheres":489,"pct_mulheres":61,"nao_partiram":"","sem_tempo_final":"","vencedor_m":"0:42:03","vencedora_f":"0:58:28","nota":"","fonte":"live.ultimate.dk (eventid=8185)"},{"id":"azul-12c","corrida_id":"azul","tipo":"corrida","tipo_nome":"Corrida","principal":0,"corrida":"Corrida Azul","data":"2026-11-29","distancia":"12 km · colaboradores","km":12.0,"na_lista":130,"com_tempo":130,"homens":65,"mulheres":65,"pct_mulheres":50,"nao_partiram":"","sem_tempo_final":"","vencedor_m":"1:05:42","vencedora_f":"0:59:17","nota":"","fonte":"live.ultimate.dk (eventid=8185)"},{"id":"azul-7","corrida_id":"azul","tipo":"caminhada","tipo_nome":"Caminhada","principal":1,"corrida":"Corrida Azul","data":"2026-11-29","distancia":"7 km · caminhada","km":7.0,"na_lista":1326,"com_tempo":1326,"homens":631,"mulheres":695,"pct_mulheres":52,"nao_partiram":"","sem_tempo_final":"","vencedor_m":"0:40:22","vencedora_f":"0:37:53","nota":"A organização publicou caminhantes e cadeiras de rodas na mesma lista. Os 7 atletas que também correram a prova inclusiva da FNB foram passados para a categoria de atletas com deficiência; pode haver outros que não foi possível identificar. Alguns participantes correram em vez de caminhar.","fonte":"live.ultimate.dk (eventid=8185)"},{"id":"azul-7d","corrida_id":"azul","tipo":"deficiencia","tipo_nome":"Atletas com deficiência","principal":1,"corrida":"Corrida Azul","data":"2026-11-29","distancia":"7 km · cadeiras de rodas e triciclos","km":7.0,"na_lista":7,"com_tempo":7,"homens":5,"mulheres":2,"pct_mulheres":29,"nao_partiram":"","sem_tempo_final":"","vencedor_m":"0:32:26","vencedora_f":"0:50:40","nota":"Atletas identificados pelo nome na prova inclusiva da FNB. A Corrida Azul não os separou dos caminhantes; pode haver outros.","fonte":"live.ultimate.dk (eventid=8185)"}],"ritmo":[{"id":"bim-14","tipo":"corrida","corrida":"Corrida Millennium bim","distancia":"14 km","km":14.0,"genero":"Homens","n":723,"tempo_p10_s":4175,"ritmo_p10_s":298,"tempo_p25_s":4912,"ritmo_p25_s":351,"tempo_p50_s":5973,"ritmo_p50_s":427,"tempo_p75_s":7086,"ritmo_p75_s":506,"tempo_p90_s":8338,"ritmo_p90_s":596,"tempo_mediano":"1:39:33","ritmo_mediano":"7:07 /km"},{"id":"bim-14","tipo":"corrida","corrida":"Corrida Millennium bim","distancia":"14 km","km":14.0,"genero":"Mulheres","n":365,"tempo_p10_s":5312,"ritmo_p10_s":379,"tempo_p25_s":6646,"ritmo_p25_s":475,"tempo_p50_s":8011,"ritmo_p50_s":572,"tempo_p75_s":9145,"ritmo_p75_s":653,"tempo_p90_s":9707,"ritmo_p90_s":693,"tempo_mediano":"2:13:31","ritmo_mediano":"9:32 /km"},{"id":"bim-9","tipo":"deficiencia","corrida":"Corrida Millennium bim","distancia":"9 km · cadeiras de rodas e triciclos","km":9.0,"genero":"Homens","n":11,"tempo_p10_s":2071,"ritmo_p10_s":230,"tempo_p25_s":2411,"ritmo_p25_s":268,"tempo_p50_s":2435,"ritmo_p50_s":271,"tempo_p75_s":4549,"ritmo_p75_s":505,"tempo_p90_s":4781,"ritmo_p90_s":531,"tempo_mediano":"0:40:35","ritmo_mediano":"4:31 /km"},{"id":"bim-9","tipo":"deficiencia","corrida":"Corrida Millennium bim","distancia":"9 km · cadeiras de rodas e triciclos","km":9.0,"genero":"Mulheres","n":9,"tempo_p10_s":4183,"ritmo_p10_s":465,"tempo_p25_s":4711,"ritmo_p25_s":523,"tempo_p50_s":6899,"ritmo_p50_s":767,"tempo_p75_s":7580,"ritmo_p75_s":842,"tempo_p90_s":7906,"ritmo_p90_s":878,"tempo_mediano":"1:54:59","ritmo_mediano":"12:47 /km"},{"id":"fnb-10","tipo":"corrida","corrida":"FNB Maputo 10K","distancia":"10 km","km":10.0,"genero":"Homens","n":1400,"tempo_p10_s":3267,"ritmo_p10_s":327,"tempo_p25_s":3849,"ritmo_p25_s":385,"tempo_p50_s":4684,"ritmo_p50_s":468,"tempo_p75_s":5828,"ritmo_p75_s":583,"tempo_p90_s":7059,"ritmo_p90_s":706,"tempo_mediano":"1:18:04","ritmo_mediano":"7:48 /km"},{"id":"fnb-10","tipo":"corrida","corrida":"FNB Maputo 10K","distancia":"10 km","km":10.0,"genero":"Mulheres","n":1198,"tempo_p10_s":4562,"ritmo_p10_s":456,"tempo_p25_s":5544,"ritmo_p25_s":554,"tempo_p50_s":6618,"ritmo_p50_s":662,"tempo_p75_s":7454,"ritmo_p75_s":745,"tempo_p90_s":8062,"ritmo_p90_s":806,"tempo_mediano":"1:50:18","ritmo_mediano":"11:02 /km"},{"id":"fnb-3_5","tipo":"deficiencia","corrida":"FNB Maputo 10K","distancia":"3,5 km · cadeiras de rodas e triciclos","km":3.5,"genero":"Homens","n":5,"tempo_p10_s":1522,"ritmo_p10_s":435,"tempo_p25_s":1779,"ritmo_p25_s":508,"tempo_p50_s":1977,"ritmo_p50_s":565,"tempo_p75_s":2083,"ritmo_p75_s":595,"tempo_p90_s":2341,"ritmo_p90_s":669,"tempo_mediano":"0:32:57","ritmo_mediano":"9:25 /km"},{"id":"fnb-3_5","tipo":"deficiencia","corrida":"FNB Maputo 10K","distancia":"3,5 km · cadeiras de rodas e triciclos","km":3.5,"genero":"Mulheres","n":3,"tempo_p10_s":2529,"ritmo_p10_s":723,"tempo_p25_s":2784,"ritmo_p25_s":795,"tempo_p50_s":3208,"ritmo_p50_s":917,"tempo_p75_s":3377,"ritmo_p75_s":965,"tempo_p90_s":3478,"ritmo_p90_s":994,"tempo_mediano":"0:53:28","ritmo_mediano":"15:17 /km"},{"id":"azul-21f","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · federados","km":21.0975,"genero":"Homens","n":63,"tempo_p10_s":4598,"ritmo_p10_s":218,"tempo_p25_s":5566,"ritmo_p25_s":264,"tempo_p50_s":7171,"ritmo_p50_s":340,"tempo_p75_s":9500,"ritmo_p75_s":450,"tempo_p90_s":10328,"ritmo_p90_s":490,"tempo_mediano":"1:59:31","ritmo_mediano":"5:40 /km"},{"id":"azul-21f","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · federados","km":21.0975,"genero":"Mulheres","n":39,"tempo_p10_s":5169,"ritmo_p10_s":245,"tempo_p25_s":6112,"ritmo_p25_s":290,"tempo_p50_s":8105,"ritmo_p50_s":384,"tempo_p75_s":9787,"ritmo_p75_s":464,"tempo_p90_s":10058,"ritmo_p90_s":477,"tempo_mediano":"2:15:05","ritmo_mediano":"6:24 /km"},{"id":"azul-21v","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · veteranos (40+)","km":21.0975,"genero":"Homens","n":217,"tempo_p10_s":5553,"ritmo_p10_s":263,"tempo_p25_s":6646,"ritmo_p25_s":315,"tempo_p50_s":7691,"ritmo_p50_s":365,"tempo_p75_s":8619,"ritmo_p75_s":409,"tempo_p90_s":9787,"ritmo_p90_s":464,"tempo_mediano":"2:08:11","ritmo_mediano":"6:05 /km"},{"id":"azul-21v","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · veteranos (40+)","km":21.0975,"genero":"Mulheres","n":95,"tempo_p10_s":5482,"ritmo_p10_s":260,"tempo_p25_s":7109,"ritmo_p25_s":337,"tempo_p50_s":8266,"ritmo_p50_s":392,"tempo_p75_s":9555,"ritmo_p75_s":453,"tempo_p90_s":10647,"ritmo_p90_s":505,"tempo_mediano":"2:17:46","ritmo_mediano":"6:32 /km"},{"id":"azul-12p","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · populares","km":12.0,"genero":"Homens","n":310,"tempo_p10_s":3852,"ritmo_p10_s":321,"tempo_p25_s":6373,"ritmo_p25_s":531,"tempo_p50_s":7270,"ritmo_p50_s":606,"tempo_p75_s":8260,"ritmo_p75_s":688,"tempo_p90_s":9000,"ritmo_p90_s":750,"tempo_mediano":"2:01:10","ritmo_mediano":"10:06 /km"},{"id":"azul-12p","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · populares","km":12.0,"genero":"Mulheres","n":489,"tempo_p10_s":6776,"ritmo_p10_s":565,"tempo_p25_s":7407,"ritmo_p25_s":617,"tempo_p50_s":8370,"ritmo_p50_s":698,"tempo_p75_s":9015,"ritmo_p75_s":751,"tempo_p90_s":9823,"ritmo_p90_s":819,"tempo_mediano":"2:19:30","ritmo_mediano":"11:38 /km"},{"id":"azul-12c","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · colaboradores","km":12.0,"genero":"Homens","n":65,"tempo_p10_s":4607,"ritmo_p10_s":384,"tempo_p25_s":5215,"ritmo_p25_s":435,"tempo_p50_s":6467,"ritmo_p50_s":539,"tempo_p75_s":7543,"ritmo_p75_s":629,"tempo_p90_s":8578,"ritmo_p90_s":715,"tempo_mediano":"1:47:47","ritmo_mediano":"8:59 /km"},{"id":"azul-12c","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · colaboradores","km":12.0,"genero":"Mulheres","n":65,"tempo_p10_s":5145,"ritmo_p10_s":429,"tempo_p25_s":6894,"ritmo_p25_s":574,"tempo_p50_s":8544,"ritmo_p50_s":712,"tempo_p75_s":9474,"ritmo_p75_s":790,"tempo_p90_s":10349,"ritmo_p90_s":862,"tempo_mediano":"2:22:24","ritmo_mediano":"11:52 /km"},{"id":"azul-7","tipo":"caminhada","corrida":"Corrida Azul","distancia":"7 km · caminhada","km":7.0,"genero":"Homens","n":631,"tempo_p10_s":3794,"ritmo_p10_s":542,"tempo_p25_s":4274,"ritmo_p25_s":611,"tempo_p50_s":4843,"ritmo_p50_s":692,"tempo_p75_s":5416,"ritmo_p75_s":774,"tempo_p90_s":6129,"ritmo_p90_s":876,"tempo_mediano":"1:20:43","ritmo_mediano":"11:32 /km"},{"id":"azul-7","tipo":"caminhada","corrida":"Corrida Azul","distancia":"7 km · caminhada","km":7.0,"genero":"Mulheres","n":695,"tempo_p10_s":4252,"ritmo_p10_s":607,"tempo_p25_s":4871,"ritmo_p25_s":696,"tempo_p50_s":5414,"ritmo_p50_s":773,"tempo_p75_s":6218,"ritmo_p75_s":888,"tempo_p90_s":8333,"ritmo_p90_s":1190,"tempo_mediano":"1:30:14","ritmo_mediano":"12:53 /km"},{"id":"azul-7d","tipo":"deficiencia","corrida":"Corrida Azul","distancia":"7 km · cadeiras de rodas e triciclos","km":7.0,"genero":"Homens","n":5,"tempo_p10_s":2112,"ritmo_p10_s":302,"tempo_p25_s":2362,"ritmo_p25_s":337,"tempo_p50_s":2484,"ritmo_p50_s":355,"tempo_p75_s":2569,"ritmo_p75_s":367,"tempo_p90_s":3186,"ritmo_p90_s":455,"tempo_mediano":"0:41:24","ritmo_mediano":"5:55 /km"},{"id":"azul-7d","tipo":"deficiencia","corrida":"Corrida Azul","distancia":"7 km · cadeiras de rodas e triciclos","km":7.0,"genero":"Mulheres","n":2,"tempo_p10_s":3075,"ritmo_p10_s":439,"tempo_p25_s":3128,"ritmo_p25_s":447,"tempo_p50_s":3216,"ritmo_p50_s":459,"tempo_p75_s":3303,"ritmo_p75_s":472,"tempo_p90_s":3356,"ritmo_p90_s":479,"tempo_mediano":"0:53:36","ritmo_mediano":"7:39 /km"}],"distribuicao":[{"id":"azul-12c","tipo":"corrida","minutos":55,"genero":"Mulheres","atletas":1},{"id":"azul-12c","tipo":"corrida","minutos":65,"genero":"Homens","atletas":2},{"id":"azul-12c","tipo":"corrida","minutos":65,"genero":"Mulheres","atletas":1},{"id":"azul-12c","tipo":"corrida","minutos":70,"genero":"Homens","atletas":4},{"id":"azul-12c","tipo":"corrida","minutos":75,"genero":"Homens","atletas":5},{"id":"azul-12c","tipo":"corrida","minutos":80,"genero":"Homens","atletas":5},{"id":"azul-12c","tipo":"corrida","minutos":80,"genero":"Mulheres","atletas":4},{"id":"azul-12c","tipo":"corrida","minutos":85,"genero":"Homens","atletas":5},{"id":"azul-12c","tipo":"corrida","minutos":85,"genero":"Mulheres","atletas":2},{"id":"azul-12c","tipo":"corrida","minutos":90,"genero":"Homens","atletas":2},{"id":"azul-12c","tipo":"corrida","minutos":90,"genero":"Mulheres","atletas":3},{"id":"azul-12c","tipo":"corrida","minutos":95,"genero":"Homens","atletas":3},{"id":"azul-12c","tipo":"corrida","minutos":95,"genero":"Mulheres","atletas":3},{"id":"azul-12c","tipo":"corrida","minutos":100,"genero":"Homens","atletas":4},{"id":"azul-12c","tipo":"corrida","minutos":105,"genero":"Homens","atletas":5},{"id":"azul-12c","tipo":"corrida","minutos":105,"genero":"Mulheres","atletas":1},{"id":"azul-12c","tipo":"corrida","minutos":110,"genero":"Homens","atletas":1},{"id":"azul-12c","tipo":"corrida","minutos":110,"genero":"Mulheres","atletas":2},{"id":"azul-12c","tipo":"corrida","minutos":115,"genero":"Homens","atletas":8},{"id":"azul-12c","tipo":"corrida","minutos":115,"genero":"Mulheres","atletas":3},{"id":"azul-12c","tipo":"corrida","minutos":120,"genero":"Homens","atletas":4},{"id":"azul-12c","tipo":"corrida","minutos":120,"genero":"Mulheres","atletas":3},{"id":"azul-12c","tipo":"corrida","minutos":125,"genero":"Homens","atletas":4},{"id":"azul-12c","tipo":"corrida","minutos":125,"genero":"Mulheres","atletas":3},{"id":"azul-12c","tipo":"corrida","minutos":130,"genero":"Mulheres","atletas":1},{"id":"azul-12c","tipo":"corrida","minutos":135,"genero":"Homens","atletas":3},{"id":"azul-12c","tipo":"corrida","minutos":135,"genero":"Mulheres","atletas":5},{"id":"azul-12c","tipo":"corrida","minutos":140,"genero":"Homens","atletas":5},{"id":"azul-12c","tipo":"corrida","minutos":140,"genero":"Mulheres","atletas":3},{"id":"azul-12c","tipo":"corrida","minutos":145,"genero":"Mulheres","atletas":4},{"id":"azul-12c","tipo":"corrida","minutos":150,"genero":"Mulheres","atletas":4},{"id":"azul-12c","tipo":"corrida","minutos":155,"genero":"Homens","atletas":1},{"id":"azul-12c","tipo":"corrida","minutos":155,"genero":"Mulheres","atletas":7},{"id":"azul-12c","tipo":"corrida","minutos":160,"genero":"Homens","atletas":1},{"id":"azul-12c","tipo":"corrida","minutos":160,"genero":"Mulheres","atletas":3},{"id":"azul-12c","tipo":"corrida","minutos":165,"genero":"Mulheres","atletas":4},{"id":"azul-12c","tipo":"corrida","minutos":170,"genero":"Homens","atletas":1},{"id":"azul-12c","tipo":"corrida","minutos":170,"genero":"Mulheres","atletas":4},{"id":"azul-12c","tipo":"corrida","minutos":175,"genero":"Homens","atletas":2},{"id":"azul-12c","tipo":"corrida","minutos":175,"genero":"Mulheres","atletas":3},{"id":"azul-12c","tipo":"corrida","minutos":180,"genero":"Mulheres","atletas":1},{"id":"azul-12p","tipo":"corrida","minutos":40,"genero":"Homens","atletas":5},{"id":"azul-12p","tipo":"corrida","minutos":45,"genero":"Homens","atletas":2},{"id":"azul-12p","tipo":"corrida","minutos":50,"genero":"Homens","atletas":5},{"id":"azul-12p","tipo":"corrida","minutos":55,"genero":"Homens","atletas":9},{"id":"azul-12p","tipo":"corrida","minutos":55,"genero":"Mulheres","atletas":1},{"id":"azul-12p","tipo":"corrida","minutos":60,"genero":"Homens","atletas":11},{"id":"azul-12p","tipo":"corrida","minutos":60,"genero":"Mulheres","atletas":1},{"id":"azul-12p","tipo":"corrida","minutos":65,"genero":"Homens","atletas":6},{"id":"azul-12p","tipo":"corrida","minutos":70,"genero":"Homens","atletas":2},{"id":"azul-12p","tipo":"corrida","minutos":75,"genero":"Homens","atletas":2},{"id":"azul-12p","tipo":"corrida","minutos":85,"genero":"Homens","atletas":3},{"id":"azul-12p","tipo":"corrida","minutos":90,"genero":"Homens","atletas":6},{"id":"azul-12p","tipo":"corrida","minutos":95,"genero":"Homens","atletas":11},{"id":"azul-12p","tipo":"corrida","minutos":95,"genero":"Mulheres","atletas":2},{"id":"azul-12p","tipo":"corrida","minutos":100,"genero":"Homens","atletas":7},{"id":"azul-12p","tipo":"corrida","minutos":100,"genero":"Mulheres","atletas":4},{"id":"azul-12p","tipo":"corrida","minutos":105,"genero":"Homens","atletas":25},{"id":"azul-12p","tipo":"corrida","minutos":105,"genero":"Mulheres","atletas":17},{"id":"azul-12p","tipo":"corrida","minutos":110,"genero":"Homens","atletas":34},{"id":"azul-12p","tipo":"corrida","minutos":110,"genero":"Mulheres","atletas":39},{"id":"azul-12p","tipo":"corrida","minutos":115,"genero":"Homens","atletas":21},{"id":"azul-12p","tipo":"corrida","minutos":115,"genero":"Mulheres","atletas":34},{"id":"azul-12p","tipo":"corrida","minutos":120,"genero":"Homens","atletas":24},{"id":"azul-12p","tipo":"corrida","minutos":120,"genero":"Mulheres","atletas":37},{"id":"azul-12p","tipo":"corrida","minutos":125,"genero":"Homens","atletas":24},{"id":"azul-12p","tipo":"corrida","minutos":125,"genero":"Mulheres","atletas":30},{"id":"azul-12p","tipo":"corrida","minutos":130,"genero":"Homens","atletas":25},{"id":"azul-12p","tipo":"corrida","minutos":130,"genero":"Mulheres","atletas":46},{"id":"azul-12p","tipo":"corrida","minutos":135,"genero":"Homens","atletas":22},{"id":"azul-12p","tipo":"corrida","minutos":135,"genero":"Mulheres","atletas":37},{"id":"azul-12p","tipo":"corrida","minutos":140,"genero":"Homens","atletas":14},{"id":"azul-12p","tipo":"corrida","minutos":140,"genero":"Mulheres","atletas":56},{"id":"azul-12p","tipo":"corrida","minutos":145,"genero":"Homens","atletas":21},{"id":"azul-12p","tipo":"corrida","minutos":145,"genero":"Mulheres","atletas":61},{"id":"azul-12p","tipo":"corrida","minutos":150,"genero":"Homens","atletas":8},{"id":"azul-12p","tipo":"corrida","minutos":150,"genero":"Mulheres","atletas":33},{"id":"azul-12p","tipo":"corrida","minutos":155,"genero":"Homens","atletas":4},{"id":"azul-12p","tipo":"corrida","minutos":155,"genero":"Mulheres","atletas":26},{"id":"azul-12p","tipo":"corrida","minutos":160,"genero":"Homens","atletas":7},{"id":"azul-12p","tipo":"corrida","minutos":160,"genero":"Mulheres","atletas":18},{"id":"azul-12p","tipo":"corrida","minutos":165,"genero":"Homens","atletas":5},{"id":"azul-12p","tipo":"corrida","minutos":165,"genero":"Mulheres","atletas":17},{"id":"azul-12p","tipo":"corrida","minutos":170,"genero":"Homens","atletas":2},{"id":"azul-12p","tipo":"corrida","minutos":170,"genero":"Mulheres","atletas":14},{"id":"azul-12p","tipo":"corrida","minutos":175,"genero":"Homens","atletas":3},{"id":"azul-12p","tipo":"corrida","minutos":175,"genero":"Mulheres","atletas":7},{"id":"azul-12p","tipo":"corrida","minutos":180,"genero":"Homens","atletas":1},{"id":"azul-12p","tipo":"corrida","minutos":180,"genero":"Mulheres","atletas":4},{"id":"azul-12p","tipo":"corrida","minutos":185,"genero":"Mulheres","atletas":2},{"id":"azul-12p","tipo":"corrida","minutos":190,"genero":"Mulheres","atletas":2},{"id":"azul-12p","tipo":"corrida","minutos":195,"genero":"Homens","atletas":1},{"id":"azul-12p","tipo":"corrida","minutos":195,"genero":"Mulheres","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":65,"genero":"Homens","atletas":4},{"id":"azul-21f","tipo":"corrida","minutos":70,"genero":"Homens","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":70,"genero":"Mulheres","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":75,"genero":"Homens","atletas":3},{"id":"azul-21f","tipo":"corrida","minutos":80,"genero":"Homens","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":80,"genero":"Mulheres","atletas":3},{"id":"azul-21f","tipo":"corrida","minutos":85,"genero":"Homens","atletas":3},{"id":"azul-21f","tipo":"corrida","minutos":85,"genero":"Mulheres","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":90,"genero":"Homens","atletas":4},{"id":"azul-21f","tipo":"corrida","minutos":90,"genero":"Mulheres","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":95,"genero":"Homens","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":95,"genero":"Mulheres","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":100,"genero":"Homens","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":100,"genero":"Mulheres","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":105,"genero":"Homens","atletas":3},{"id":"azul-21f","tipo":"corrida","minutos":110,"genero":"Homens","atletas":4},{"id":"azul-21f","tipo":"corrida","minutos":110,"genero":"Mulheres","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":115,"genero":"Homens","atletas":5},{"id":"azul-21f","tipo":"corrida","minutos":115,"genero":"Mulheres","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":120,"genero":"Homens","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":125,"genero":"Homens","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":125,"genero":"Mulheres","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":130,"genero":"Homens","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":130,"genero":"Mulheres","atletas":4},{"id":"azul-21f","tipo":"corrida","minutos":135,"genero":"Homens","atletas":6},{"id":"azul-21f","tipo":"corrida","minutos":135,"genero":"Mulheres","atletas":3},{"id":"azul-21f","tipo":"corrida","minutos":145,"genero":"Homens","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":145,"genero":"Mulheres","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":150,"genero":"Homens","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":150,"genero":"Mulheres","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":155,"genero":"Homens","atletas":3},{"id":"azul-21f","tipo":"corrida","minutos":155,"genero":"Mulheres","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":160,"genero":"Homens","atletas":3},{"id":"azul-21f","tipo":"corrida","minutos":160,"genero":"Mulheres","atletas":7},{"id":"azul-21f","tipo":"corrida","minutos":165,"genero":"Homens","atletas":4},{"id":"azul-21f","tipo":"corrida","minutos":165,"genero":"Mulheres","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":170,"genero":"Homens","atletas":3},{"id":"azul-21f","tipo":"corrida","minutos":170,"genero":"Mulheres","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":175,"genero":"Homens","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":180,"genero":"Homens","atletas":2},{"id":"azul-21f","tipo":"corrida","minutos":185,"genero":"Homens","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":185,"genero":"Mulheres","atletas":1},{"id":"azul-21f","tipo":"corrida","minutos":195,"genero":"Mulheres","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":60,"genero":"Homens","atletas":2},{"id":"azul-21v","tipo":"corrida","minutos":60,"genero":"Mulheres","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":65,"genero":"Mulheres","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":70,"genero":"Homens","atletas":2},{"id":"azul-21v","tipo":"corrida","minutos":70,"genero":"Mulheres","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":75,"genero":"Homens","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":75,"genero":"Mulheres","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":80,"genero":"Homens","atletas":7},{"id":"azul-21v","tipo":"corrida","minutos":80,"genero":"Mulheres","atletas":3},{"id":"azul-21v","tipo":"corrida","minutos":85,"genero":"Homens","atletas":4},{"id":"azul-21v","tipo":"corrida","minutos":85,"genero":"Mulheres","atletas":3},{"id":"azul-21v","tipo":"corrida","minutos":90,"genero":"Homens","atletas":10},{"id":"azul-21v","tipo":"corrida","minutos":90,"genero":"Mulheres","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":95,"genero":"Homens","atletas":7},{"id":"azul-21v","tipo":"corrida","minutos":95,"genero":"Mulheres","atletas":3},{"id":"azul-21v","tipo":"corrida","minutos":100,"genero":"Homens","atletas":10},{"id":"azul-21v","tipo":"corrida","minutos":100,"genero":"Mulheres","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":105,"genero":"Homens","atletas":11},{"id":"azul-21v","tipo":"corrida","minutos":105,"genero":"Mulheres","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":110,"genero":"Homens","atletas":6},{"id":"azul-21v","tipo":"corrida","minutos":110,"genero":"Mulheres","atletas":2},{"id":"azul-21v","tipo":"corrida","minutos":115,"genero":"Homens","atletas":26},{"id":"azul-21v","tipo":"corrida","minutos":115,"genero":"Mulheres","atletas":7},{"id":"azul-21v","tipo":"corrida","minutos":120,"genero":"Homens","atletas":14},{"id":"azul-21v","tipo":"corrida","minutos":120,"genero":"Mulheres","atletas":2},{"id":"azul-21v","tipo":"corrida","minutos":125,"genero":"Homens","atletas":12},{"id":"azul-21v","tipo":"corrida","minutos":125,"genero":"Mulheres","atletas":6},{"id":"azul-21v","tipo":"corrida","minutos":130,"genero":"Homens","atletas":22},{"id":"azul-21v","tipo":"corrida","minutos":130,"genero":"Mulheres","atletas":11},{"id":"azul-21v","tipo":"corrida","minutos":135,"genero":"Homens","atletas":17},{"id":"azul-21v","tipo":"corrida","minutos":135,"genero":"Mulheres","atletas":5},{"id":"azul-21v","tipo":"corrida","minutos":140,"genero":"Homens","atletas":14},{"id":"azul-21v","tipo":"corrida","minutos":140,"genero":"Mulheres","atletas":3},{"id":"azul-21v","tipo":"corrida","minutos":145,"genero":"Homens","atletas":8},{"id":"azul-21v","tipo":"corrida","minutos":145,"genero":"Mulheres","atletas":13},{"id":"azul-21v","tipo":"corrida","minutos":150,"genero":"Homens","atletas":10},{"id":"azul-21v","tipo":"corrida","minutos":150,"genero":"Mulheres","atletas":5},{"id":"azul-21v","tipo":"corrida","minutos":155,"genero":"Homens","atletas":7},{"id":"azul-21v","tipo":"corrida","minutos":155,"genero":"Mulheres","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":160,"genero":"Homens","atletas":8},{"id":"azul-21v","tipo":"corrida","minutos":160,"genero":"Mulheres","atletas":5},{"id":"azul-21v","tipo":"corrida","minutos":165,"genero":"Homens","atletas":5},{"id":"azul-21v","tipo":"corrida","minutos":165,"genero":"Mulheres","atletas":5},{"id":"azul-21v","tipo":"corrida","minutos":170,"genero":"Homens","atletas":5},{"id":"azul-21v","tipo":"corrida","minutos":170,"genero":"Mulheres","atletas":3},{"id":"azul-21v","tipo":"corrida","minutos":175,"genero":"Homens","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":175,"genero":"Mulheres","atletas":4},{"id":"azul-21v","tipo":"corrida","minutos":180,"genero":"Homens","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":180,"genero":"Mulheres","atletas":1},{"id":"azul-21v","tipo":"corrida","minutos":185,"genero":"Homens","atletas":3},{"id":"azul-21v","tipo":"corrida","minutos":185,"genero":"Mulheres","atletas":3},{"id":"azul-21v","tipo":"corrida","minutos":190,"genero":"Homens","atletas":3},{"id":"azul-21v","tipo":"corrida","minutos":190,"genero":"Mulheres","atletas":3},{"id":"azul-21v","tipo":"corrida","minutos":200,"genero":"Homens","atletas":1},{"id":"azul-7","tipo":"caminhada","minutos":35,"genero":"Mulheres","atletas":1},{"id":"azul-7","tipo":"caminhada","minutos":40,"genero":"Homens","atletas":3},{"id":"azul-7","tipo":"caminhada","minutos":45,"genero":"Homens","atletas":5},{"id":"azul-7","tipo":"caminhada","minutos":45,"genero":"Mulheres","atletas":3},{"id":"azul-7","tipo":"caminhada","minutos":50,"genero":"Homens","atletas":8},{"id":"azul-7","tipo":"caminhada","minutos":50,"genero":"Mulheres","atletas":1},{"id":"azul-7","tipo":"caminhada","minutos":55,"genero":"Homens","atletas":20},{"id":"azul-7","tipo":"caminhada","minutos":55,"genero":"Mulheres","atletas":13},{"id":"azul-7","tipo":"caminhada","minutos":60,"genero":"Homens","atletas":45},{"id":"azul-7","tipo":"caminhada","minutos":60,"genero":"Mulheres","atletas":11},{"id":"azul-7","tipo":"caminhada","minutos":65,"genero":"Homens","atletas":62},{"id":"azul-7","tipo":"caminhada","minutos":65,"genero":"Mulheres","atletas":25},{"id":"azul-7","tipo":"caminhada","minutos":70,"genero":"Homens","atletas":76},{"id":"azul-7","tipo":"caminhada","minutos":70,"genero":"Mulheres","atletas":45},{"id":"azul-7","tipo":"caminhada","minutos":75,"genero":"Homens","atletas":86},{"id":"azul-7","tipo":"caminhada","minutos":75,"genero":"Mulheres","atletas":59},{"id":"azul-7","tipo":"caminhada","minutos":80,"genero":"Homens","atletas":92},{"id":"azul-7","tipo":"caminhada","minutos":80,"genero":"Mulheres","atletas":93},{"id":"azul-7","tipo":"caminhada","minutos":85,"genero":"Homens","atletas":69},{"id":"azul-7","tipo":"caminhada","minutos":85,"genero":"Mulheres","atletas":92},{"id":"azul-7","tipo":"caminhada","minutos":90,"genero":"Homens","atletas":50},{"id":"azul-7","tipo":"caminhada","minutos":90,"genero":"Mulheres","atletas":82},{"id":"azul-7","tipo":"caminhada","minutos":95,"genero":"Homens","atletas":40},{"id":"azul-7","tipo":"caminhada","minutos":95,"genero":"Mulheres","atletas":60},{"id":"azul-7","tipo":"caminhada","minutos":100,"genero":"Homens","atletas":18},{"id":"azul-7","tipo":"caminhada","minutos":100,"genero":"Mulheres","atletas":46},{"id":"azul-7","tipo":"caminhada","minutos":105,"genero":"Homens","atletas":15},{"id":"azul-7","tipo":"caminhada","minutos":105,"genero":"Mulheres","atletas":32},{"id":"azul-7","tipo":"caminhada","minutos":110,"genero":"Homens","atletas":10},{"id":"azul-7","tipo":"caminhada","minutos":110,"genero":"Mulheres","atletas":14},{"id":"azul-7","tipo":"caminhada","minutos":115,"genero":"Homens","atletas":5},{"id":"azul-7","tipo":"caminhada","minutos":115,"genero":"Mulheres","atletas":12},{"id":"azul-7","tipo":"caminhada","minutos":120,"genero":"Homens","atletas":5},{"id":"azul-7","tipo":"caminhada","minutos":120,"genero":"Mulheres","atletas":10},{"id":"azul-7","tipo":"caminhada","minutos":125,"genero":"Homens","atletas":4},{"id":"azul-7","tipo":"caminhada","minutos":125,"genero":"Mulheres","atletas":6},{"id":"azul-7","tipo":"caminhada","minutos":130,"genero":"Homens","atletas":1},{"id":"azul-7","tipo":"caminhada","minutos":130,"genero":"Mulheres","atletas":10},{"id":"azul-7","tipo":"caminhada","minutos":135,"genero":"Homens","atletas":2},{"id":"azul-7","tipo":"caminhada","minutos":135,"genero":"Mulheres","atletas":12},{"id":"azul-7","tipo":"caminhada","minutos":140,"genero":"Homens","atletas":6},{"id":"azul-7","tipo":"caminhada","minutos":140,"genero":"Mulheres","atletas":8},{"id":"azul-7","tipo":"caminhada","minutos":145,"genero":"Homens","atletas":2},{"id":"azul-7","tipo":"caminhada","minutos":145,"genero":"Mulheres","atletas":19},{"id":"azul-7","tipo":"caminhada","minutos":150,"genero":"Homens","atletas":2},{"id":"azul-7","tipo":"caminhada","minutos":150,"genero":"Mulheres","atletas":16},{"id":"azul-7","tipo":"caminhada","minutos":155,"genero":"Homens","atletas":1},{"id":"azul-7","tipo":"caminhada","minutos":155,"genero":"Mulheres","atletas":3},{"id":"azul-7","tipo":"caminhada","minutos":160,"genero":"Mulheres","atletas":6},{"id":"azul-7","tipo":"caminhada","minutos":165,"genero":"Homens","atletas":3},{"id":"azul-7","tipo":"caminhada","minutos":165,"genero":"Mulheres","atletas":7},{"id":"azul-7","tipo":"caminhada","minutos":170,"genero":"Homens","atletas":1},{"id":"azul-7","tipo":"caminhada","minutos":170,"genero":"Mulheres","atletas":2},{"id":"azul-7","tipo":"caminhada","minutos":175,"genero":"Mulheres","atletas":1},{"id":"azul-7","tipo":"caminhada","minutos":180,"genero":"Mulheres","atletas":1},{"id":"azul-7","tipo":"caminhada","minutos":185,"genero":"Mulheres","atletas":5},{"id":"azul-7d","tipo":"deficiencia","minutos":30,"genero":"Homens","atletas":1},{"id":"azul-7d","tipo":"deficiencia","minutos":35,"genero":"Homens","atletas":1},{"id":"azul-7d","tipo":"deficiencia","minutos":40,"genero":"Homens","atletas":2},{"id":"azul-7d","tipo":"deficiencia","minutos":50,"genero":"Mulheres","atletas":1},{"id":"azul-7d","tipo":"deficiencia","minutos":55,"genero":"Homens","atletas":1},{"id":"azul-7d","tipo":"deficiencia","minutos":55,"genero":"Mulheres","atletas":1},{"id":"bim-14","tipo":"corrida","minutos":40,"genero":"Homens","atletas":2},{"id":"bim-14","tipo":"corrida","minutos":45,"genero":"Homens","atletas":6},{"id":"bim-14","tipo":"corrida","minutos":50,"genero":"Homens","atletas":9},{"id":"bim-14","tipo":"corrida","minutos":55,"genero":"Homens","atletas":17},{"id":"bim-14","tipo":"corrida","minutos":55,"genero":"Mulheres","atletas":4},{"id":"bim-14","tipo":"corrida","minutos":60,"genero":"Homens","atletas":16},{"id":"bim-14","tipo":"corrida","minutos":60,"genero":"Mulheres","atletas":7},{"id":"bim-14","tipo":"corrida","minutos":65,"genero":"Homens","atletas":27},{"id":"bim-14","tipo":"corrida","minutos":65,"genero":"Mulheres","atletas":5},{"id":"bim-14","tipo":"corrida","minutos":70,"genero":"Homens","atletas":38},{"id":"bim-14","tipo":"corrida","minutos":70,"genero":"Mulheres","atletas":5},{"id":"bim-14","tipo":"corrida","minutos":75,"genero":"Homens","atletas":43},{"id":"bim-14","tipo":"corrida","minutos":75,"genero":"Mulheres","atletas":5},{"id":"bim-14","tipo":"corrida","minutos":80,"genero":"Homens","atletas":56},{"id":"bim-14","tipo":"corrida","minutos":80,"genero":"Mulheres","atletas":7},{"id":"bim-14","tipo":"corrida","minutos":85,"genero":"Homens","atletas":53},{"id":"bim-14","tipo":"corrida","minutos":85,"genero":"Mulheres","atletas":8},{"id":"bim-14","tipo":"corrida","minutos":90,"genero":"Homens","atletas":52},{"id":"bim-14","tipo":"corrida","minutos":90,"genero":"Mulheres","atletas":14},{"id":"bim-14","tipo":"corrida","minutos":95,"genero":"Homens","atletas":49},{"id":"bim-14","tipo":"corrida","minutos":95,"genero":"Mulheres","atletas":6},{"id":"bim-14","tipo":"corrida","minutos":100,"genero":"Homens","atletas":44},{"id":"bim-14","tipo":"corrida","minutos":100,"genero":"Mulheres","atletas":16},{"id":"bim-14","tipo":"corrida","minutos":105,"genero":"Homens","atletas":53},{"id":"bim-14","tipo":"corrida","minutos":105,"genero":"Mulheres","atletas":7},{"id":"bim-14","tipo":"corrida","minutos":110,"genero":"Homens","atletas":44},{"id":"bim-14","tipo":"corrida","minutos":110,"genero":"Mulheres","atletas":23},{"id":"bim-14","tipo":"corrida","minutos":115,"genero":"Homens","atletas":44},{"id":"bim-14","tipo":"corrida","minutos":115,"genero":"Mulheres","atletas":18},{"id":"bim-14","tipo":"corrida","minutos":120,"genero":"Homens","atletas":36},{"id":"bim-14","tipo":"corrida","minutos":120,"genero":"Mulheres","atletas":19},{"id":"bim-14","tipo":"corrida","minutos":125,"genero":"Homens","atletas":25},{"id":"bim-14","tipo":"corrida","minutos":125,"genero":"Mulheres","atletas":18},{"id":"bim-14","tipo":"corrida","minutos":130,"genero":"Homens","atletas":28},{"id":"bim-14","tipo":"corrida","minutos":130,"genero":"Mulheres","atletas":34},{"id":"bim-14","tipo":"corrida","minutos":135,"genero":"Homens","atletas":13},{"id":"bim-14","tipo":"corrida","minutos":135,"genero":"Mulheres","atletas":16},{"id":"bim-14","tipo":"corrida","minutos":140,"genero":"Homens","atletas":15},{"id":"bim-14","tipo":"corrida","minutos":140,"genero":"Mulheres","atletas":25},{"id":"bim-14","tipo":"corrida","minutos":145,"genero":"Homens","atletas":13},{"id":"bim-14","tipo":"corrida","minutos":145,"genero":"Mulheres","atletas":27},{"id":"bim-14","tipo":"corrida","minutos":150,"genero":"Homens","atletas":10},{"id":"bim-14","tipo":"corrida","minutos":150,"genero":"Mulheres","atletas":15},{"id":"bim-14","tipo":"corrida","minutos":155,"genero":"Homens","atletas":6},{"id":"bim-14","tipo":"corrida","minutos":155,"genero":"Mulheres","atletas":33},{"id":"bim-14","tipo":"corrida","minutos":160,"genero":"Homens","atletas":10},{"id":"bim-14","tipo":"corrida","minutos":160,"genero":"Mulheres","atletas":29},{"id":"bim-14","tipo":"corrida","minutos":165,"genero":"Homens","atletas":7},{"id":"bim-14","tipo":"corrida","minutos":165,"genero":"Mulheres","atletas":11},{"id":"bim-14","tipo":"corrida","minutos":170,"genero":"Homens","atletas":3},{"id":"bim-14","tipo":"corrida","minutos":170,"genero":"Mulheres","atletas":4},{"id":"bim-14","tipo":"corrida","minutos":175,"genero":"Homens","atletas":1},{"id":"bim-14","tipo":"corrida","minutos":175,"genero":"Mulheres","atletas":3},{"id":"bim-14","tipo":"corrida","minutos":180,"genero":"Homens","atletas":2},{"id":"bim-14","tipo":"corrida","minutos":180,"genero":"Mulheres","atletas":5},{"id":"bim-14","tipo":"corrida","minutos":185,"genero":"Homens","atletas":1},{"id":"bim-14","tipo":"corrida","minutos":190,"genero":"Mulheres","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":30,"genero":"Homens","atletas":2},{"id":"bim-9","tipo":"deficiencia","minutos":35,"genero":"Homens","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":40,"genero":"Homens","atletas":3},{"id":"bim-9","tipo":"deficiencia","minutos":50,"genero":"Mulheres","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":65,"genero":"Homens","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":70,"genero":"Homens","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":70,"genero":"Mulheres","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":75,"genero":"Homens","atletas":2},{"id":"bim-9","tipo":"deficiencia","minutos":75,"genero":"Mulheres","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":90,"genero":"Homens","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":100,"genero":"Mulheres","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":110,"genero":"Mulheres","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":120,"genero":"Mulheres","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":125,"genero":"Mulheres","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":130,"genero":"Mulheres","atletas":1},{"id":"bim-9","tipo":"deficiencia","minutos":135,"genero":"Mulheres","atletas":1},{"id":"fnb-10","tipo":"corrida","minutos":35,"genero":"Homens","atletas":11},{"id":"fnb-10","tipo":"corrida","minutos":40,"genero":"Homens","atletas":11},{"id":"fnb-10","tipo":"corrida","minutos":40,"genero":"Mulheres","atletas":4},{"id":"fnb-10","tipo":"corrida","minutos":45,"genero":"Homens","atletas":45},{"id":"fnb-10","tipo":"corrida","minutos":45,"genero":"Mulheres","atletas":9},{"id":"fnb-10","tipo":"corrida","minutos":50,"genero":"Homens","atletas":83},{"id":"fnb-10","tipo":"corrida","minutos":50,"genero":"Mulheres","atletas":7},{"id":"fnb-10","tipo":"corrida","minutos":55,"genero":"Homens","atletas":111},{"id":"fnb-10","tipo":"corrida","minutos":55,"genero":"Mulheres","atletas":13},{"id":"fnb-10","tipo":"corrida","minutos":60,"genero":"Homens","atletas":115},{"id":"fnb-10","tipo":"corrida","minutos":60,"genero":"Mulheres","atletas":20},{"id":"fnb-10","tipo":"corrida","minutos":65,"genero":"Homens","atletas":141},{"id":"fnb-10","tipo":"corrida","minutos":65,"genero":"Mulheres","atletas":23},{"id":"fnb-10","tipo":"corrida","minutos":70,"genero":"Homens","atletas":103},{"id":"fnb-10","tipo":"corrida","minutos":70,"genero":"Mulheres","atletas":33},{"id":"fnb-10","tipo":"corrida","minutos":75,"genero":"Homens","atletas":114},{"id":"fnb-10","tipo":"corrida","minutos":75,"genero":"Mulheres","atletas":38},{"id":"fnb-10","tipo":"corrida","minutos":80,"genero":"Homens","atletas":97},{"id":"fnb-10","tipo":"corrida","minutos":80,"genero":"Mulheres","atletas":56},{"id":"fnb-10","tipo":"corrida","minutos":85,"genero":"Homens","atletas":109},{"id":"fnb-10","tipo":"corrida","minutos":85,"genero":"Mulheres","atletas":62},{"id":"fnb-10","tipo":"corrida","minutos":90,"genero":"Homens","atletas":71},{"id":"fnb-10","tipo":"corrida","minutos":90,"genero":"Mulheres","atletas":69},{"id":"fnb-10","tipo":"corrida","minutos":95,"genero":"Homens","atletas":62},{"id":"fnb-10","tipo":"corrida","minutos":95,"genero":"Mulheres","atletas":86},{"id":"fnb-10","tipo":"corrida","minutos":100,"genero":"Homens","atletas":78},{"id":"fnb-10","tipo":"corrida","minutos":100,"genero":"Mulheres","atletas":87},{"id":"fnb-10","tipo":"corrida","minutos":105,"genero":"Homens","atletas":37},{"id":"fnb-10","tipo":"corrida","minutos":105,"genero":"Mulheres","atletas":85},{"id":"fnb-10","tipo":"corrida","minutos":110,"genero":"Homens","atletas":51},{"id":"fnb-10","tipo":"corrida","minutos":110,"genero":"Mulheres","atletas":110},{"id":"fnb-10","tipo":"corrida","minutos":115,"genero":"Homens","atletas":46},{"id":"fnb-10","tipo":"corrida","minutos":115,"genero":"Mulheres","atletas":93},{"id":"fnb-10","tipo":"corrida","minutos":120,"genero":"Homens","atletas":39},{"id":"fnb-10","tipo":"corrida","minutos":120,"genero":"Mulheres","atletas":123},{"id":"fnb-10","tipo":"corrida","minutos":125,"genero":"Homens","atletas":30},{"id":"fnb-10","tipo":"corrida","minutos":125,"genero":"Mulheres","atletas":76},{"id":"fnb-10","tipo":"corrida","minutos":130,"genero":"Homens","atletas":21},{"id":"fnb-10","tipo":"corrida","minutos":130,"genero":"Mulheres","atletas":93},{"id":"fnb-10","tipo":"corrida","minutos":135,"genero":"Homens","atletas":10},{"id":"fnb-10","tipo":"corrida","minutos":135,"genero":"Mulheres","atletas":34},{"id":"fnb-10","tipo":"corrida","minutos":140,"genero":"Homens","atletas":10},{"id":"fnb-10","tipo":"corrida","minutos":140,"genero":"Mulheres","atletas":64},{"id":"fnb-10","tipo":"corrida","minutos":145,"genero":"Homens","atletas":4},{"id":"fnb-10","tipo":"corrida","minutos":145,"genero":"Mulheres","atletas":12},{"id":"fnb-10","tipo":"corrida","minutos":150,"genero":"Mulheres","atletas":1},{"id":"fnb-10","tipo":"corrida","minutos":155,"genero":"Homens","atletas":1},{"id":"fnb-3_5","tipo":"deficiencia","minutos":20,"genero":"Homens","atletas":1},{"id":"fnb-3_5","tipo":"deficiencia","minutos":25,"genero":"Homens","atletas":1},{"id":"fnb-3_5","tipo":"deficiencia","minutos":30,"genero":"Homens","atletas":2},{"id":"fnb-3_5","tipo":"deficiencia","minutos":35,"genero":"Mulheres","atletas":1},{"id":"fnb-3_5","tipo":"deficiencia","minutos":40,"genero":"Homens","atletas":1},{"id":"fnb-3_5","tipo":"deficiencia","minutos":50,"genero":"Mulheres","atletas":1},{"id":"fnb-3_5","tipo":"deficiencia","minutos":55,"genero":"Mulheres","atletas":1}],"podio":[{"id":"bim-14","tipo":"corrida","corrida":"Corrida Millennium bim","distancia":"14 km","genero":"Homens","pos":1,"atleta":"Abdenico Mashaba","tempo":"0:43:57","tempo_s":2637,"pais":"","nota":"","chave":"bim-14-M-1"},{"id":"bim-14","tipo":"corrida","corrida":"Corrida Millennium bim","distancia":"14 km","genero":"Homens","pos":2,"atleta":"Mando Jaquecene","tempo":"0:44:05","tempo_s":2645,"pais":"","nota":"","chave":"bim-14-M-2"},{"id":"bim-14","tipo":"corrida","corrida":"Corrida Millennium bim","distancia":"14 km","genero":"Homens","pos":3,"atleta":"Thabo Prince NDLOVU","tempo":"0:45:40","tempo_s":2740,"pais":"","nota":"","chave":"bim-14-M-3"},{"id":"bim-14","tipo":"corrida","corrida":"Corrida Millennium bim","distancia":"14 km","genero":"Mulheres","pos":1,"atleta":"Sara ADOLFO","tempo":"0:57:24","tempo_s":3444,"pais":"","nota":"","chave":"bim-14-F-1"},{"id":"bim-14","tipo":"corrida","corrida":"Corrida Millennium bim","distancia":"14 km","genero":"Mulheres","pos":2,"atleta":"Isabel Carlito Basilio","tempo":"0:57:37","tempo_s":3457,"pais":"","nota":"","chave":"bim-14-F-2"},{"id":"bim-14","tipo":"corrida","corrida":"Corrida Millennium bim","distancia":"14 km","genero":"Mulheres","pos":3,"atleta":"Sabina Tembe","tempo":"0:58:21","tempo_s":3501,"pais":"","nota":"","chave":"bim-14-F-3"},{"id":"bim-9","tipo":"deficiencia","corrida":"Corrida Millennium bim","distancia":"9 km · cadeiras de rodas e triciclos","genero":"Homens","pos":1,"atleta":"Mario Muendola","tempo":"0:30:56","tempo_s":1856,"pais":"","nota":"","chave":"bim-9-M-1"},{"id":"bim-9","tipo":"deficiencia","corrida":"Corrida Millennium bim","distancia":"9 km · cadeiras de rodas e triciclos","genero":"Homens","pos":2,"atleta":"Titos Dzinguizi Chapo","tempo":"0:34:31","tempo_s":2071,"pais":"","nota":"","chave":"bim-9-M-2"},{"id":"bim-9","tipo":"deficiencia","corrida":"Corrida Millennium bim","distancia":"9 km · cadeiras de rodas e triciclos","genero":"Homens","pos":3,"atleta":"Julio Simone","tempo":"0:39:51","tempo_s":2391,"pais":"","nota":"","chave":"bim-9-M-3"},{"id":"bim-9","tipo":"deficiencia","corrida":"Corrida Millennium bim","distancia":"9 km · cadeiras de rodas e triciclos","genero":"Mulheres","pos":1,"atleta":"Sandra Langane","tempo":"0:51:26","tempo_s":3086,"pais":"","nota":"","chave":"bim-9-F-1"},{"id":"bim-9","tipo":"deficiencia","corrida":"Corrida Millennium bim","distancia":"9 km · cadeiras de rodas e triciclos","genero":"Mulheres","pos":2,"atleta":"Cristina Conceição Raposo","tempo":"1:14:17","tempo_s":4457,"pais":"","nota":"","chave":"bim-9-F-2"},{"id":"bim-9","tipo":"deficiencia","corrida":"Corrida Millennium bim","distancia":"9 km · cadeiras de rodas e triciclos","genero":"Mulheres","pos":3,"atleta":"Marta Albino Cazembe","tempo":"1:18:31","tempo_s":4711,"pais":"","nota":"","chave":"bim-9-F-3"},{"id":"fnb-10","tipo":"corrida","corrida":"FNB Maputo 10K","distancia":"10 km","genero":"Homens","pos":1,"atleta":"Abdenico Mashaba","tempo":"0:35:50","tempo_s":2150,"pais":"MOZ","nota":"","chave":"fnb-10-M-1"},{"id":"fnb-10","tipo":"corrida","corrida":"FNB Maputo 10K","distancia":"10 km","genero":"Homens","pos":2,"atleta":"José Fabião Matavel","tempo":"0:36:21","tempo_s":2181,"pais":"MOZ","nota":"","chave":"fnb-10-M-2"},{"id":"fnb-10","tipo":"corrida","corrida":"FNB Maputo 10K","distancia":"10 km","genero":"Homens","pos":3,"atleta":"Genildo Capetine","tempo":"0:37:03","tempo_s":2223,"pais":"MOZ","nota":"","chave":"fnb-10-M-3"},{"id":"fnb-10","tipo":"corrida","corrida":"FNB Maputo 10K","distancia":"10 km","genero":"Mulheres","pos":1,"atleta":"Nomvula Vuyisile Sithole","tempo":"0:40:12","tempo_s":2412,"pais":"RSA","nota":"","chave":"fnb-10-F-1"},{"id":"fnb-10","tipo":"corrida","corrida":"FNB Maputo 10K","distancia":"10 km","genero":"Mulheres","pos":2,"atleta":"Sara Adolfo","tempo":"0:42:12","tempo_s":2532,"pais":"MOZ","nota":"","chave":"fnb-10-F-2"},{"id":"fnb-10","tipo":"corrida","corrida":"FNB Maputo 10K","distancia":"10 km","genero":"Mulheres","pos":3,"atleta":"Sabina Tembe","tempo":"0:43:04","tempo_s":2584,"pais":"MOZ","nota":"","chave":"fnb-10-F-3"},{"id":"fnb-3_5","tipo":"deficiencia","corrida":"FNB Maputo 10K","distancia":"3,5 km · cadeiras de rodas e triciclos","genero":"Homens","pos":1,"atleta":"Mario Muendola","tempo":"0:22:31","tempo_s":1351,"pais":"MOZ","nota":"","chave":"fnb-3_5-M-1"},{"id":"fnb-3_5","tipo":"deficiencia","corrida":"FNB Maputo 10K","distancia":"3,5 km · cadeiras de rodas e triciclos","genero":"Homens","pos":2,"atleta":"João Massango","tempo":"0:29:39","tempo_s":1779,"pais":"MOZ","nota":"","chave":"fnb-3_5-M-2"},{"id":"fnb-3_5","tipo":"deficiencia","corrida":"FNB Maputo 10K","distancia":"3,5 km · cadeiras de rodas e triciclos","genero":"Homens","pos":3,"atleta":"Escrivão Sibinde","tempo":"0:32:57","tempo_s":1977,"pais":"MOZ","nota":"","chave":"fnb-3_5-M-3"},{"id":"fnb-3_5","tipo":"deficiencia","corrida":"FNB Maputo 10K","distancia":"3,5 km · cadeiras de rodas e triciclos","genero":"Mulheres","pos":1,"atleta":"Sandra Langane","tempo":"0:39:19","tempo_s":2359,"pais":"MOZ","nota":"","chave":"fnb-3_5-F-1"},{"id":"fnb-3_5","tipo":"deficiencia","corrida":"FNB Maputo 10K","distancia":"3,5 km · cadeiras de rodas e triciclos","genero":"Mulheres","pos":2,"atleta":"Veronica Munguambe","tempo":"0:53:28","tempo_s":3208,"pais":"MOZ","nota":"","chave":"fnb-3_5-F-2"},{"id":"fnb-3_5","tipo":"deficiencia","corrida":"FNB Maputo 10K","distancia":"3,5 km · cadeiras de rodas e triciclos","genero":"Mulheres","pos":3,"atleta":"Detinha Munguambe","tempo":"0:59:06","tempo_s":3546,"pais":"MOZ","nota":"","chave":"fnb-3_5-F-3"},{"id":"azul-21f","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · federados","genero":"Homens","pos":1,"atleta":"Abednico Mashaba","tempo":"1:06:33","tempo_s":3993,"pais":"RSA","nota":"","chave":"azul-21f-M-1"},{"id":"azul-21f","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · federados","genero":"Homens","pos":2,"atleta":"Manda Jaquecene","tempo":"1:07:14","tempo_s":4034,"pais":"MOZ","nota":"","chave":"azul-21f-M-2"},{"id":"azul-21f","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · federados","genero":"Homens","pos":3,"atleta":"Prince Ndlovu","tempo":"1:07:51","tempo_s":4071,"pais":"RSA","nota":"","chave":"azul-21f-M-3"},{"id":"azul-21f","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · federados","genero":"Mulheres","pos":1,"atleta":"Ana Lucília Mendes","tempo":"1:10:31","tempo_s":4231,"pais":"MOZ","nota":"","chave":"azul-21f-F-1"},{"id":"azul-21f","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · federados","genero":"Mulheres","pos":2,"atleta":"Luciano Idercio Magoia","tempo":"1:21:45","tempo_s":4905,"pais":"MOZ","nota":"","chave":"azul-21f-F-2"},{"id":"azul-21f","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · federados","genero":"Mulheres","pos":3,"atleta":"Marta Hermínia Chavango","tempo":"1:23:45","tempo_s":5025,"pais":"MOZ","nota":"","chave":"azul-21f-F-3"},{"id":"azul-21v","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · veteranos (40+)","genero":"Homens","pos":1,"atleta":"Maike Sitoe","tempo":"1:03:30","tempo_s":3810,"pais":"MOZ","nota":"Mais rápido que o vencedor federado: verificar","chave":"azul-21v-M-1"},{"id":"azul-21v","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · veteranos (40+)","genero":"Homens","pos":2,"atleta":"Rafael Castigo Mathe Mathe","tempo":"1:04:16","tempo_s":3856,"pais":"MOZ","nota":"Mais rápido que o vencedor federado: verificar","chave":"azul-21v-M-2"},{"id":"azul-21v","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · veteranos (40+)","genero":"Homens","pos":3,"atleta":"Lino Neves","tempo":"1:10:00","tempo_s":4200,"pais":"MOZ","nota":"","chave":"azul-21v-M-3"},{"id":"azul-21v","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · veteranos (40+)","genero":"Mulheres","pos":1,"atleta":"Linda Mercia Jardim","tempo":"1:01:15","tempo_s":3675,"pais":"MOZ","nota":"Mais rápido que o vencedor federado: verificar","chave":"azul-21v-F-1"},{"id":"azul-21v","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · veteranos (40+)","genero":"Mulheres","pos":2,"atleta":"Charlene Sabela","tempo":"1:05:56","tempo_s":3956,"pais":"MOZ","nota":"Mais rápido que o vencedor federado: verificar","chave":"azul-21v-F-2"},{"id":"azul-21v","tipo":"corrida","corrida":"Corrida Azul","distancia":"21 km · veteranos (40+)","genero":"Mulheres","pos":3,"atleta":"Cristina Lussiana","tempo":"1:10:00","tempo_s":4200,"pais":"ITA","nota":"Mais rápido que o vencedor federado: verificar","chave":"azul-21v-F-3"},{"id":"azul-12p","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · populares","genero":"Homens","pos":1,"atleta":"José Fabião Matavel","tempo":"0:42:03","tempo_s":2523,"pais":"MOZ","nota":"","chave":"azul-12p-M-1"},{"id":"azul-12p","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · populares","genero":"Homens","pos":2,"atleta":"Ferias Grácio Chilengue","tempo":"0:44:14","tempo_s":2654,"pais":"MOZ","nota":"","chave":"azul-12p-M-2"},{"id":"azul-12p","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · populares","genero":"Homens","pos":3,"atleta":"Paiva António Cumbe","tempo":"0:44:22","tempo_s":2662,"pais":"MOZ","nota":"","chave":"azul-12p-M-3"},{"id":"azul-12p","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · populares","genero":"Mulheres","pos":1,"atleta":"Anercia Júlio Mucai","tempo":"0:58:28","tempo_s":3508,"pais":"MOZ","nota":"","chave":"azul-12p-F-1"},{"id":"azul-12p","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · populares","genero":"Mulheres","pos":2,"atleta":"Alice Mutsenga","tempo":"1:01:23","tempo_s":3683,"pais":"MOZ","nota":"","chave":"azul-12p-F-2"},{"id":"azul-12p","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · populares","genero":"Mulheres","pos":3,"atleta":"Tomásia Muane","tempo":"1:38:45","tempo_s":5925,"pais":"MOZ","nota":"","chave":"azul-12p-F-3"},{"id":"azul-12c","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · colaboradores","genero":"Homens","pos":1,"atleta":"Florêncio Ana Ernesto Arrone","tempo":"1:05:42","tempo_s":3942,"pais":"MOZ","nota":"","chave":"azul-12c-M-1"},{"id":"azul-12c","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · colaboradores","genero":"Homens","pos":2,"atleta":"Abel Queco Jr","tempo":"1:06:44","tempo_s":4004,"pais":"MOZ","nota":"","chave":"azul-12c-M-2"},{"id":"azul-12c","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · colaboradores","genero":"Homens","pos":3,"atleta":"Alter Xavier","tempo":"1:10:21","tempo_s":4221,"pais":"MOZ","nota":"","chave":"azul-12c-M-3"},{"id":"azul-12c","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · colaboradores","genero":"Mulheres","pos":1,"atleta":"Yuzna Abdula","tempo":"0:59:17","tempo_s":3557,"pais":"MOZ","nota":"","chave":"azul-12c-F-1"},{"id":"azul-12c","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · colaboradores","genero":"Mulheres","pos":2,"atleta":"Vanessa Sigauque","tempo":"1:05:13","tempo_s":3913,"pais":"RSA","nota":"","chave":"azul-12c-F-2"},{"id":"azul-12c","tipo":"corrida","corrida":"Corrida Azul","distancia":"12 km · colaboradores","genero":"Mulheres","pos":3,"atleta":"Lina Macuacua","tempo":"1:20:26","tempo_s":4826,"pais":"MOZ","nota":"","chave":"azul-12c-F-3"},{"id":"azul-7","tipo":"caminhada","corrida":"Corrida Azul","distancia":"7 km · caminhada","genero":"Homens","pos":1,"atleta":"Gonsalves Semente Semente","tempo":"0:40:22","tempo_s":2422,"pais":"MOZ","nota":"","chave":"azul-7-M-1"},{"id":"azul-7","tipo":"caminhada","corrida":"Corrida Azul","distancia":"7 km · caminhada","genero":"Homens","pos":2,"atleta":"Arejústel Mulimela","tempo":"0:41:18","tempo_s":2478,"pais":"MOZ","nota":"","chave":"azul-7-M-2"},{"id":"azul-7","tipo":"caminhada","corrida":"Corrida Azul","distancia":"7 km · caminhada","genero":"Homens","pos":3,"atleta":"Pinto Jozine","tempo":"0:43:56","tempo_s":2636,"pais":"MOZ","nota":"","chave":"azul-7-M-3"},{"id":"azul-7","tipo":"caminhada","corrida":"Corrida Azul","distancia":"7 km · caminhada","genero":"Mulheres","pos":1,"atleta":"Sara Jorge","tempo":"0:37:53","tempo_s":2273,"pais":"MOZ","nota":"","chave":"azul-7-F-1"},{"id":"azul-7","tipo":"caminhada","corrida":"Corrida Azul","distancia":"7 km · caminhada","genero":"Mulheres","pos":2,"atleta":"Regina Ricardo","tempo":"0:45:20","tempo_s":2720,"pais":"MOZ","nota":"","chave":"azul-7-F-2"},{"id":"azul-7","tipo":"caminhada","corrida":"Corrida Azul","distancia":"7 km · caminhada","genero":"Mulheres","pos":3,"atleta":"Fatima Amaral","tempo":"0:48:15","tempo_s":2895,"pais":"MOZ","nota":"","chave":"azul-7-F-3"},{"id":"azul-7d","tipo":"deficiencia","corrida":"Corrida Azul","distancia":"7 km · cadeiras de rodas e triciclos","genero":"Homens","pos":1,"atleta":"Mario Muhandola","tempo":"0:32:26","tempo_s":1946,"pais":"MOZ","nota":"","chave":"azul-7d-M-1"},{"id":"azul-7d","tipo":"deficiencia","corrida":"Corrida Azul","distancia":"7 km · cadeiras de rodas e triciclos","genero":"Homens","pos":2,"atleta":"Escrivão Sibinde","tempo":"0:39:22","tempo_s":2362,"pais":"MOZ","nota":"","chave":"azul-7d-M-2"},{"id":"azul-7d","tipo":"deficiencia","corrida":"Corrida Azul","distancia":"7 km · cadeiras de rodas e triciclos","genero":"Homens","pos":3,"atleta":"Narciso Felismina","tempo":"0:41:24","tempo_s":2484,"pais":"MOZ","nota":"","chave":"azul-7d-M-3"},{"id":"azul-7d","tipo":"deficiencia","corrida":"Corrida Azul","distancia":"7 km · cadeiras de rodas e triciclos","genero":"Mulheres","pos":1,"atleta":"Sandra Langane","tempo":"0:50:40","tempo_s":3040,"pais":"MOZ","nota":"","chave":"azul-7d-F-1"},{"id":"azul-7d","tipo":"deficiencia","corrida":"Corrida Azul","distancia":"7 km · cadeiras de rodas e triciclos","genero":"Mulheres","pos":2,"atleta":"Veronica Munguambe","tempo":"0:56:31","tempo_s":3391,"pais":"MOZ","nota":"","chave":"azul-7d-F-2"}],"escaloes":[{"id":"bim-14","tipo":"corrida","escalao":"Federado - Masculino","atletas":38,"melhor":"0:43:57","mediana":"1:08:41","mediana_s":4121,"vencedor":"Abdenico Mashaba","chave":"bim-14|Federado - Masculino"},{"id":"bim-14","tipo":"corrida","escalao":"Estrangeiros - Masculino maior de 50 anos","atletas":4,"melhor":"0:45:40","mediana":"1:23:06","mediana_s":4986,"vencedor":"Thabo Prince NDLOVU","chave":"bim-14|Estrangeiros - Masculino maior de 50 anos"},{"id":"bim-14","tipo":"corrida","escalao":"Populares - Masculino (18–39 anos)","atletas":506,"melhor":"0:47:02","mediana":"1:42:40","mediana_s":6160,"vencedor":"José Fabião Matavel","chave":"bim-14|Populares - Masculino (18–39 anos)"},{"id":"bim-14","tipo":"corrida","escalao":"Estrangeiros - Masculino menor de 50 anos","atletas":11,"melhor":"0:48:22","mediana":"1:18:31","mediana_s":4711,"vencedor":"Paul KASU","chave":"bim-14|Estrangeiros - Masculino menor de 50 anos"},{"id":"bim-14","tipo":"corrida","escalao":"Veteranos - Masculino (40–50 anos)","atletas":66,"melhor":"0:51:55","mediana":"1:27:58","mediana_s":5278,"vencedor":"Betinho Gervasio Itato","chave":"bim-14|Veteranos - Masculino (40–50 anos)"},{"id":"bim-14","tipo":"corrida","escalao":"Juvenis - Masculino","atletas":4,"melhor":"0:53:19","mediana":"1:09:43","mediana_s":4183,"vencedor":"Joao Borge","chave":"bim-14|Juvenis - Masculino"},{"id":"bim-14","tipo":"corrida","escalao":"Veteranos - Masculino (>50 anos)","atletas":24,"melhor":"0:57:10","mediana":"1:34:26","mediana_s":5666,"vencedor":"Jorge Sancho Cossa","chave":"bim-14|Veteranos - Masculino (>50 anos)"},{"id":"bim-14","tipo":"corrida","escalao":"Federado - Feminino","atletas":19,"melhor":"0:57:24","mediana":"1:34:04","mediana_s":5644,"vencedor":"Sara ADOLFO","chave":"bim-14|Federado - Feminino"},{"id":"bim-14","tipo":"corrida","escalao":"Juvenis - Feminino","atletas":10,"melhor":"0:59:28","mediana":"1:06:44","mediana_s":4004,"vencedor":"Fatima Joao","chave":"bim-14|Juvenis - Feminino"},{"id":"bim-14","tipo":"corrida","escalao":"Populares - Feminino (18–34 anos)","atletas":235,"melhor":"1:01:08","mediana":"2:21:23","mediana_s":8483,"vencedor":"Dalva Tsambe","chave":"bim-14|Populares - Feminino (18–34 anos)"},{"id":"bim-14","tipo":"corrida","escalao":"Colaboradores Masculino - mais de 40 anos","atletas":17,"melhor":"1:04:08","mediana":"1:33:39","mediana_s":5619,"vencedor":"Antonio Penim","chave":"bim-14|Colaboradores Masculino - mais de 40 anos"},{"id":"bim-14","tipo":"corrida","escalao":"Colaboradores Masculino - menos de 40 anos","atletas":52,"melhor":"1:09:30","mediana":"1:54:16","mediana_s":6856,"vencedor":"Nadir Bacar","chave":"bim-14|Colaboradores Masculino - menos de 40 anos"},{"id":"bim-14","tipo":"corrida","escalao":"Veteranos - Feminino (35–45 anos)","atletas":44,"melhor":"1:14:32","mediana":"1:57:52","mediana_s":7072,"vencedor":"Cacilda Agostinho Fumo","chave":"bim-14|Veteranos - Feminino (35–45 anos)"},{"id":"bim-14","tipo":"corrida","escalao":"Estrangeiros - Feminino maior de 45 anos","atletas":7,"melhor":"1:14:46","mediana":"1:42:58","mediana_s":6178,"vencedor":"Myriam Sekkat","chave":"bim-14|Estrangeiros - Feminino maior de 45 anos"},{"id":"bim-14","tipo":"corrida","escalao":"Veteranos - Feminino (>45 anos)","atletas":25,"melhor":"1:18:06","mediana":"1:59:16","mediana_s":7156,"vencedor":"Yumna Bikha","chave":"bim-14|Veteranos - Feminino (>45 anos)"},{"id":"bim-14","tipo":"corrida","escalao":"Estrangeiros - Feminino menor de 45 anos","atletas":7,"melhor":"1:26:39","mediana":"1:44:24","mediana_s":6264,"vencedor":"Cristina Lussiana","chave":"bim-14|Estrangeiros - Feminino menor de 45 anos"},{"id":"bim-14","tipo":"corrida","escalao":"Colaboradores Femnino - mais de 40 anos","atletas":8,"melhor":"1:28:33","mediana":"1:52:35","mediana_s":6755,"vencedor":"Liliana Catoja","chave":"bim-14|Colaboradores Femnino - mais de 40 anos"},{"id":"bim-14","tipo":"corrida","escalao":"Colaboradores Feminino - menos de 40 anos","atletas":11,"melhor":"2:06:03","mediana":"2:19:33","mediana_s":8373,"vencedor":"Dirce Dos Santos Jose Luis","chave":"bim-14|Colaboradores Feminino - menos de 40 anos"},{"id":"bim-9","tipo":"deficiencia","escalao":"Cadeirante - Masculino","atletas":10,"melhor":"0:30:56","mediana":"0:40:35","mediana_s":2435,"vencedor":"Mario Muendola","chave":"bim-9|Cadeirante - Masculino"},{"id":"bim-9","tipo":"deficiencia","escalao":"PcD TRICICLOS FEMININOS","atletas":3,"melhor":"0:51:26","mediana":"2:06:20","mediana_s":7580,"vencedor":"Sandra Langane","chave":"bim-9|PcD TRICICLOS FEMININOS"},{"id":"bim-9","tipo":"deficiencia","escalao":"Cadeirante - Feminino","atletas":6,"melhor":"1:14:17","mediana":"1:48:59","mediana_s":6539,"vencedor":"Cristina Conceição Raposo","chave":"bim-9|Cadeirante - Feminino"},{"id":"bim-9","tipo":"deficiencia","escalao":"PcD TRICICLOS MASCULINOS","atletas":1,"melhor":"1:34:37","mediana":"1:34:37","mediana_s":5677,"vencedor":"Romao Ussaca","chave":"bim-9|PcD TRICICLOS MASCULINOS"},{"id":"fnb-10","tipo":"corrida","escalao":"M0-19","atletas":74,"melhor":"0:42:36","mediana":"1:14:54","mediana_s":4494,"vencedor":"Iazaldo Macuche","chave":"fnb-10|M0-19"},{"id":"fnb-10","tipo":"corrida","escalao":"M20-39","atletas":956,"melhor":"0:35:50","mediana":"1:17:31","mediana_s":4651,"vencedor":"Abdenico Mashaba","chave":"fnb-10|M20-39"},{"id":"fnb-10","tipo":"corrida","escalao":"M40-49","atletas":255,"melhor":"0:38:21","mediana":"1:18:08","mediana_s":4688,"vencedor":"Bento Gervásio Itato","chave":"fnb-10|M40-49"},{"id":"fnb-10","tipo":"corrida","escalao":"M50-59","atletas":96,"melhor":"0:49:04","mediana":"1:26:23","mediana_s":5183,"vencedor":"Afonso Manhiça","chave":"fnb-10|M50-59"},{"id":"fnb-10","tipo":"corrida","escalao":"M60-69","atletas":17,"melhor":"0:46:39","mediana":"1:32:23","mediana_s":5543,"vencedor":"Simao Julio Mausse","chave":"fnb-10|M60-69"},{"id":"fnb-10","tipo":"corrida","escalao":"M70-79","atletas":2,"melhor":"0:48:34","mediana":"1:24:24","mediana_s":5064,"vencedor":"Sousa Manuel Joao","chave":"fnb-10|M70-79"},{"id":"fnb-10","tipo":"corrida","escalao":"W0-19","atletas":59,"melhor":"0:43:11","mediana":"1:57:50","mediana_s":7070,"vencedor":"Vannesa Mkhabele","chave":"fnb-10|W0-19"},{"id":"fnb-10","tipo":"corrida","escalao":"W20-39","atletas":796,"melhor":"0:40:12","mediana":"1:50:25","mediana_s":6625,"vencedor":"Nomvula Vuyisile Sithole","chave":"fnb-10|W20-39"},{"id":"fnb-10","tipo":"corrida","escalao":"W40-49","atletas":254,"melhor":"0:45:28","mediana":"1:47:18","mediana_s":6438,"vencedor":"Hortencia Lichimane","chave":"fnb-10|W40-49"},{"id":"fnb-10","tipo":"corrida","escalao":"W50-59","atletas":74,"melhor":"1:04:19","mediana":"1:48:19","mediana_s":6499,"vencedor":"Sandra Maria Bata","chave":"fnb-10|W50-59"},{"id":"fnb-10","tipo":"corrida","escalao":"W60-69","atletas":14,"melhor":"1:26:58","mediana":"1:55:16","mediana_s":6916,"vencedor":"Sara Ferreira","chave":"fnb-10|W60-69"},{"id":"fnb-10","tipo":"corrida","escalao":"W70-79","atletas":1,"melhor":"2:09:38","mediana":"2:09:38","mediana_s":7778,"vencedor":"Carolina Mangueze","chave":"fnb-10|W70-79"},{"id":"fnb-3_5","tipo":"deficiencia","escalao":"M20-39","atletas":1,"melhor":"0:41:53","mediana":"0:41:53","mediana_s":2513,"vencedor":"Narciso Felismina","chave":"fnb-3_5|M20-39"},{"id":"fnb-3_5","tipo":"deficiencia","escalao":"M40-49","atletas":2,"melhor":"0:32:57","mediana":"0:33:50","mediana_s":2030,"vencedor":"Escrivão Sibinde","chave":"fnb-3_5|M40-49"},{"id":"fnb-3_5","tipo":"deficiencia","escalao":"M50-59","atletas":2,"melhor":"0:22:31","mediana":"0:26:05","mediana_s":1565,"vencedor":"Mario Muendola","chave":"fnb-3_5|M50-59"},{"id":"fnb-3_5","tipo":"deficiencia","escalao":"W50-59","atletas":3,"melhor":"0:39:19","mediana":"0:53:28","mediana_s":3208,"vencedor":"Sandra Langane","chave":"fnb-3_5|W50-59"},{"id":"azul-21f","tipo":"corrida","escalao":"M1-19","atletas":3,"melhor":"2:25:28","mediana":"2:40:59","mediana_s":9659,"vencedor":"Felizardo Timane","chave":"azul-21f|M1-19"},{"id":"azul-21f","tipo":"corrida","escalao":"M20-39","atletas":47,"melhor":"1:06:33","mediana":"1:53:10","mediana_s":6790,"vencedor":"Abednico Mashaba","chave":"azul-21f|M20-39"},{"id":"azul-21f","tipo":"corrida","escalao":"M40-49","atletas":7,"melhor":"1:27:03","mediana":"2:42:46","mediana_s":9766,"vencedor":"Sélcio António Januário Correia","chave":"azul-21f|M40-49"},{"id":"azul-21f","tipo":"corrida","escalao":"M50-59","atletas":3,"melhor":"1:55:56","mediana":"2:19:42","mediana_s":8382,"vencedor":"Frank Chozenga","chave":"azul-21f|M50-59"},{"id":"azul-21f","tipo":"corrida","escalao":"M60-69","atletas":3,"melhor":"1:30:20","mediana":"1:34:45","mediana_s":5685,"vencedor":"Mário Manuel Mendes Dos Santos Loução","chave":"azul-21f|M60-69"},{"id":"azul-21f","tipo":"corrida","escalao":"W1-19","atletas":3,"melhor":"2:12:54","mediana":"2:43:43","mediana_s":9823,"vencedor":"Manuela Gomes","chave":"azul-21f|W1-19"},{"id":"azul-21f","tipo":"corrida","escalao":"W20-39","atletas":18,"melhor":"1:23:46","mediana":"2:14:38","mediana_s":8078,"vencedor":"Euclidia Cristina Agostinho Matsinhe","chave":"azul-21f|W20-39"},{"id":"azul-21f","tipo":"corrida","escalao":"W40-49","atletas":18,"melhor":"1:10:31","mediana":"2:15:11","mediana_s":8111,"vencedor":"Ana Lucília Mendes","chave":"azul-21f|W40-49"},{"id":"azul-21v","tipo":"corrida","escalao":"M1-19","atletas":12,"melhor":"1:03:30","mediana":"2:02:10","mediana_s":7330,"vencedor":"Maike Sitoe","chave":"azul-21v|M1-19"},{"id":"azul-21v","tipo":"corrida","escalao":"M20-39","atletas":98,"melhor":"1:04:16","mediana":"2:16:58","mediana_s":8218,"vencedor":"Rafael Castigo Mathe Mathe","chave":"azul-21v|M20-39"},{"id":"azul-21v","tipo":"corrida","escalao":"M40-49","atletas":85,"melhor":"1:19:08","mediana":"2:00:32","mediana_s":7232,"vencedor":"Passion Takudzwa Jengedza","chave":"azul-21v|M40-49"},{"id":"azul-21v","tipo":"corrida","escalao":"M50-59","atletas":16,"melhor":"1:12:39","mediana":"2:13:10","mediana_s":7990,"vencedor":"Benjamin Nandja","chave":"azul-21v|M50-59"},{"id":"azul-21v","tipo":"corrida","escalao":"M60-69","atletas":5,"melhor":"1:31:55","mediana":"1:56:34","mediana_s":6994,"vencedor":"Simiao Julio Mausse","chave":"azul-21v|M60-69"},{"id":"azul-21v","tipo":"corrida","escalao":"M70+","atletas":1,"melhor":"1:35:35","mediana":"1:35:35","mediana_s":5735,"vencedor":"Sousa Manuel João","chave":"azul-21v|M70+"},{"id":"azul-21v","tipo":"corrida","escalao":"W1-19","atletas":4,"melhor":"1:29:40","mediana":"2:48:06","mediana_s":10086,"vencedor":"Mayra Lucas Simbine","chave":"azul-21v|W1-19"},{"id":"azul-21v","tipo":"corrida","escalao":"W20-39","atletas":41,"melhor":"1:05:56","mediana":"2:26:43","mediana_s":8803,"vencedor":"Charlene Sabela","chave":"azul-21v|W20-39"},{"id":"azul-21v","tipo":"corrida","escalao":"W40-49","atletas":39,"melhor":"1:01:15","mediana":"2:13:13","mediana_s":7993,"vencedor":"Linda Mercia Jardim","chave":"azul-21v|W40-49"},{"id":"azul-21v","tipo":"corrida","escalao":"W50-59","atletas":9,"melhor":"1:22:23","mediana":"2:12:55","mediana_s":7975,"vencedor":"Beatrice Chongwe","chave":"azul-21v|W50-59"},{"id":"azul-21v","tipo":"corrida","escalao":"W60-69","atletas":2,"melhor":"1:26:18","mediana":"1:57:40","mediana_s":7060,"vencedor":"Teresa Chissequere","chave":"azul-21v|W60-69"},{"id":"azul-12p","tipo":"corrida","escalao":"M1-19","atletas":20,"melhor":"0:44:14","mediana":"2:03:32","mediana_s":7412,"vencedor":"Ferias Grácio Chilengue","chave":"azul-12p|M1-19"},{"id":"azul-12p","tipo":"corrida","escalao":"M20-39","atletas":218,"melhor":"0:42:03","mediana":"1:59:24","mediana_s":7164,"vencedor":"José Fabião Matavel","chave":"azul-12p|M20-39"},{"id":"azul-12p","tipo":"corrida","escalao":"M40-49","atletas":45,"melhor":"1:09:59","mediana":"2:11:29","mediana_s":7889,"vencedor":"Joep Vonk","chave":"azul-12p|M40-49"},{"id":"azul-12p","tipo":"corrida","escalao":"M50-59","atletas":21,"melhor":"1:01:34","mediana":"2:05:09","mediana_s":7509,"vencedor":"Hanifo Ismail","chave":"azul-12p|M50-59"},{"id":"azul-12p","tipo":"corrida","escalao":"M60-69","atletas":5,"melhor":"0:57:12","mediana":"2:06:19","mediana_s":7579,"vencedor":"António Almeida","chave":"azul-12p|M60-69"},{"id":"azul-12p","tipo":"corrida","escalao":"M70+","atletas":1,"melhor":"2:29:25","mediana":"2:29:25","mediana_s":8965,"vencedor":"Francisco Garife","chave":"azul-12p|M70+"},{"id":"azul-12p","tipo":"corrida","escalao":"W1-19","atletas":34,"melhor":"1:48:50","mediana":"2:20:50","mediana_s":8450,"vencedor":"Shuwelma Carimo","chave":"azul-12p|W1-19"},{"id":"azul-12p","tipo":"corrida","escalao":"W20-39","atletas":361,"melhor":"0:58:28","mediana":"2:20:08","mediana_s":8408,"vencedor":"Anercia Júlio Mucai","chave":"azul-12p|W20-39"},{"id":"azul-12p","tipo":"corrida","escalao":"W40-49","atletas":70,"melhor":"1:40:29","mediana":"2:18:41","mediana_s":8321,"vencedor":"Milsa Da Silva Vinheque","chave":"azul-12p|W40-49"},{"id":"azul-12p","tipo":"corrida","escalao":"W50-59","atletas":19,"melhor":"1:50:41","mediana":"2:10:41","mediana_s":7841,"vencedor":"Maria Augusta Oitavo","chave":"azul-12p|W50-59"},{"id":"azul-12p","tipo":"corrida","escalao":"W60-69","atletas":4,"melhor":"2:17:04","mediana":"2:24:24","mediana_s":8664,"vencedor":"Aida Chicalia","chave":"azul-12p|W60-69"},{"id":"azul-12p","tipo":"corrida","escalao":"W70+","atletas":1,"melhor":"3:01:59","mediana":"3:01:59","mediana_s":10919,"vencedor":"Luisa Menezes","chave":"azul-12p|W70+"},{"id":"azul-12c","tipo":"corrida","escalao":"M20-39","atletas":44,"melhor":"1:05:42","mediana":"1:51:28","mediana_s":6688,"vencedor":"Florêncio Ana Ernesto Arrone","chave":"azul-12c|M20-39"},{"id":"azul-12c","tipo":"corrida","escalao":"M40-49","atletas":20,"melhor":"1:11:30","mediana":"1:33:37","mediana_s":5617,"vencedor":"Célio Rangel","chave":"azul-12c|M40-49"},{"id":"azul-12c","tipo":"corrida","escalao":"M60-69","atletas":1,"melhor":"1:41:20","mediana":"1:41:20","mediana_s":6080,"vencedor":"Faizal Daude","chave":"azul-12c|M60-69"},{"id":"azul-12c","tipo":"corrida","escalao":"W20-39","atletas":39,"melhor":"0:59:17","mediana":"2:26:42","mediana_s":8802,"vencedor":"Yuzna Abdula","chave":"azul-12c|W20-39"},{"id":"azul-12c","tipo":"corrida","escalao":"W40-49","atletas":21,"melhor":"1:20:26","mediana":"2:18:02","mediana_s":8282,"vencedor":"Lina Macuacua","chave":"azul-12c|W40-49"},{"id":"azul-12c","tipo":"corrida","escalao":"W50-59","atletas":5,"melhor":"1:25:04","mediana":"2:22:24","mediana_s":8544,"vencedor":"Aura Mondlane","chave":"azul-12c|W50-59"},{"id":"azul-7","tipo":"caminhada","escalao":"M1-19","atletas":50,"melhor":"0:50:17","mediana":"1:21:03","mediana_s":4863,"vencedor":"Gabriel Devesse Júnior","chave":"azul-7|M1-19"},{"id":"azul-7","tipo":"caminhada","escalao":"M20-39","atletas":451,"melhor":"0:41:18","mediana":"1:21:11","mediana_s":4871,"vencedor":"Arejústel Mulimela","chave":"azul-7|M20-39"},{"id":"azul-7","tipo":"caminhada","escalao":"M40-49","atletas":87,"melhor":"0:46:23","mediana":"1:19:54","mediana_s":4794,"vencedor":"Shamir Leu-Leu","chave":"azul-7|M40-49"},{"id":"azul-7","tipo":"caminhada","escalao":"M50-59","atletas":36,"melhor":"0:40:22","mediana":"1:18:39","mediana_s":4719,"vencedor":"Gonsalves Semente Semente","chave":"azul-7|M50-59"},{"id":"azul-7","tipo":"caminhada","escalao":"M60-69","atletas":7,"melhor":"0:52:15","mediana":"1:20:06","mediana_s":4806,"vencedor":"António Resende","chave":"azul-7|M60-69"},{"id":"azul-7","tipo":"caminhada","escalao":"W1-19","atletas":36,"melhor":"0:59:11","mediana":"1:29:18","mediana_s":5358,"vencedor":"Lina Nelson Neves","chave":"azul-7|W1-19"},{"id":"azul-7","tipo":"caminhada","escalao":"W20-39","atletas":482,"melhor":"0:37:53","mediana":"1:30:28","mediana_s":5428,"vencedor":"Sara Jorge","chave":"azul-7|W20-39"},{"id":"azul-7","tipo":"caminhada","escalao":"W40-49","atletas":137,"melhor":"0:48:15","mediana":"1:28:50","mediana_s":5330,"vencedor":"Fatima Amaral","chave":"azul-7|W40-49"},{"id":"azul-7","tipo":"caminhada","escalao":"W50-59","atletas":32,"melhor":"0:58:11","mediana":"1:30:55","mediana_s":5455,"vencedor":"Rosa Sousa","chave":"azul-7|W50-59"},{"id":"azul-7","tipo":"caminhada","escalao":"W60-69","atletas":7,"melhor":"1:16:40","mediana":"1:32:28","mediana_s":5548,"vencedor":"Ersília Georgia Da Encarnação Chambe","chave":"azul-7|W60-69"},{"id":"azul-7","tipo":"caminhada","escalao":"W70+","atletas":1,"melhor":"1:27:38","mediana":"1:27:38","mediana_s":5258,"vencedor":"Carolina Savanguana","chave":"azul-7|W70+"},{"id":"azul-7d","tipo":"deficiencia","escalao":"M20-39","atletas":1,"melhor":"0:41:24","mediana":"0:41:24","mediana_s":2484,"vencedor":"Narciso Felismina","chave":"azul-7d|M20-39"},{"id":"azul-7d","tipo":"deficiencia","escalao":"M40-49","atletas":2,"melhor":"0:39:22","mediana":"0:49:40","mediana_s":2980,"vencedor":"Escrivão Sibinde","chave":"azul-7d|M40-49"},{"id":"azul-7d","tipo":"deficiencia","escalao":"M50-59","atletas":2,"melhor":"0:32:26","mediana":"0:37:38","mediana_s":2258,"vencedor":"Mario Muhandola","chave":"azul-7d|M50-59"},{"id":"azul-7d","tipo":"deficiencia","escalao":"W50-59","atletas":2,"melhor":"0:50:40","mediana":"0:53:36","mediana_s":3216,"vencedor":"Sandra Langane","chave":"azul-7d|W50-59"}]}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('dados').textContent);
+  const SVG = 'http://www.w3.org/2000/svg';
+  const TIPOS = { corrida: 'Corrida', caminhada: 'Caminhada', deficiencia: 'Atletas com deficiência' };
+  const CORRIDAS = [
+    { id: 'bim', nome: 'Corrida Millennium bim', data: '25 de outubro', nota: 'A caminhada de 7 km não teve cronometragem. A lista inclui quem não partiu.' },
+    { id: 'fnb', nome: 'FNB Maputo 10K', data: '15 de novembro', nota: 'A lista publicada só tem quem chegou ao fim. Não houve caminhada.' },
+    { id: 'azul', nome: 'Corrida Azul Standard Bank', data: '29 de novembro', nota: 'A lista publicada só tem quem chegou ao fim.' },
+  ];
+  const state = { tipo: 'corrida', prova: 'bim-14' };
+
+  // ---------- formatting ----------
+  const int = (v) => (v === '' || v === null || v === undefined ? '—' : String(Math.round(+v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '));
+  const pct = (v) => (v === '' || v === null || v === undefined ? '—' : Math.round(+v) + '%');
+  const ms = (s) => { s = Math.round(+s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const hms = (s) => { s = Math.round(+s); return Math.floor(s / 3600) + ':' + String(Math.floor((s % 3600) / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  const shortDist = (d) => String(d).split(' · ')[0];
+  const escName = (c) => {
+    const m = /^([MW])(\d+)(?:-(\d+)|(\+))$/.exec(c);
+    if (!m) return c;
+    const g = m[1] === 'M' ? 'Homens' : 'Mulheres';
+    if (m[4]) return `${g} ${m[2]}+ anos`;
+    if (m[2] === '1') return `${g} até ${m[3]} anos`;
+    return `${g} ${m[2]}–${m[3]} anos`;
+  };
+  const el = (tag, attrs = {}, text) => {
+    const n = document.createElement(tag);
+    Object.entries(attrs).forEach(([k, v]) => (k === 'class' ? (n.className = v) : n.setAttribute(k, v)));
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const sv = (tag, attrs = {}, text) => {
+    const n = document.createElementNS(SVG, tag);
+    Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const sum = (rows, f) => rows.reduce((a, r) => a + (+r[f] || 0), 0);
+  const provasDo = (tipo) => D.provas.filter((r) => r.tipo === tipo);
+  const label = (r) => r.corrida + ' · ' + r.distancia;
+
+  // ---------- tooltip ----------
+  function tooltip(container) {
+    const t = el('div', { class: 'tip', role: 'status' });
+    t.hidden = true;
+    container.append(t);
+    return {
+      show(ev, title, lines) {
+        t.replaceChildren(el('b', {}, title), ...lines.map((l) => el('div', {}, l)));
+        t.hidden = false;
+        const box = container.getBoundingClientRect();
+        const x = ev.clientX - box.left, y = ev.clientY - box.top;
+        const w = t.offsetWidth;
+        t.style.left = Math.max(0, Math.min(x + 12, box.width - w)) + 'px';
+        t.style.top = (y + 14) + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  }
+
+  function niceTicks(max, n) {
+    if (max <= 0) return [0, 1];
+    const raw = max / n, p = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 5, 10].map((m) => m * p).find((v) => v >= raw);
+    const out = [];
+    for (let v = 0; v <= Math.ceil(max / step) * step + 1e-9; v += step) out.push(v);
+    return out;
+  }
+
+  // ---------- header and cards ----------
+  function drawHeader() {
+    const rs = provasDo(state.tipo);
+    const t = sum(rs, 'com_tempo'), w = sum(rs, 'mulheres');
+    const lede = document.getElementById('lede');
+    lede.replaceChildren(
+      el('b', {}, TIPOS[state.tipo]), document.createTextNode(': nas três corridas, '),
+      el('b', { class: 'num' }, int(t)), document.createTextNode(' atletas cruzaram a meta com tempo registado, e '),
+      el('b', { class: 'num' }, t ? pct((100 * w) / t) : '—'), document.createTextNode(' eram mulheres.'),
+    );
+  }
+
+  function drawCards() {
+    const box = document.getElementById('cards');
+    box.replaceChildren(...CORRIDAS.map((c) => {
+      const rs = D.provas.filter((r) => r.corrida_id === c.id && r.tipo === state.tipo);
+      const card = el('article', { class: 'card' + (rs.length ? '' : ' empty') });
+      card.append(el('h2', {}, c.nome), el('div', { class: 'date' }, c.data));
+      if (!rs.length) {
+        card.append(el('div', { class: 'big' }, '—'), el('p', { class: 'muted' }, 'Esta corrida não teve nenhuma prova nesta categoria.'));
+        return card;
+      }
+      const main = rs.find((r) => +r.principal === 1) || rs[0];
+      const t = sum(rs, 'com_tempo'), w = sum(rs, 'mulheres');
+      const dists = [...new Set(rs.map((r) => shortDist(r.distancia)))].join(', ');
+      const head = el('div');
+      head.append(el('div', { class: 'big' }, int(t)), el('div', { class: 'muted' }, 'atletas com tempo · ' + dists));
+      const kv = el('dl', { class: 'kv' });
+      const md = shortDist(main.distancia);
+      [['Nomes na lista', int(sum(rs, 'na_lista'))], ['Mulheres entre quem tem tempo', t ? pct((100 * w) / t) : '—'],
+        ['Vencedor · ' + md, main.vencedor_m || '—'], ['Vencedora · ' + md, main.vencedora_f || '—']]
+        .forEach(([k, v]) => kv.append(el('dt', {}, k), el('dd', {}, v)));
+      card.append(head, kv, el('p', { class: 'muted' }, c.nota));
+      return card;
+    }));
+  }
+
+  // ---------- pace range chart ----------
+  const ritmoBox = document.getElementById('ritmo-chart');
+  const ritmoTip = tooltip(ritmoBox);
+  function drawRitmo() {
+    ritmoBox.querySelectorAll('svg, .empty-msg').forEach((n) => n.remove());
+    const ids = provasDo(state.tipo).map((r) => r.id);
+    const rows = D.ritmo.filter((r) => r.tipo === state.tipo).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    const nota = { caminhada: 'Os 7 km da Millennium bim não têm tempos e por isso não aparecem.', deficiencia: 'Grupos pequenos (entre 2 e 11 atletas por género): cada atleta pesa muito na mediana.' }[state.tipo] || '';
+    document.getElementById('ritmo-nota').textContent = nota;
+    const tb = document.getElementById('ritmo-tabela');
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = el('tr');
+      [[r.corrida + ' · ' + r.distancia, ''], [r.genero, ''], [int(r.n), 'r'], [ms(r.ritmo_p10_s), 'r'], [ms(r.ritmo_p25_s), 'r'], [ms(r.ritmo_p50_s), 'r'], [ms(r.ritmo_p75_s), 'r'], [ms(r.ritmo_p90_s), 'r'], [r.tempo_mediano, 'r']]
+        .forEach(([v, c]) => tr.append(el('td', c ? { class: c } : {}, v)));
+      return tr;
+    }));
+    if (!rows.length) { ritmoBox.prepend(el('p', { class: 'empty-msg' }, 'Não há tempos nesta categoria.')); return; }
+
+    const groups = [];
+    rows.forEach((r) => { let g = groups.find((x) => x.id === r.id); if (!g) groups.push(g = { id: r.id, rows: [] }); g.rows.push(r); });
+    const W = Math.max(300, ritmoBox.clientWidth);
+    const barH = 12, labelH = 22, gap = 16, axisH = 24, right = 46;
+    const gH = labelH + 2 * (barH + 4);
+    const H = axisH + groups.length * (gH + gap);
+    const lo = Math.floor(Math.min(...rows.map((r) => +r.ritmo_p10_s)) / 60) * 60;
+    const hi = Math.ceil(Math.max(...rows.map((r) => +r.ritmo_p90_s)) / 60) * 60;
+    const x = (v) => ((v - lo) / (hi - lo)) * (W - right);
+    const step = (hi - lo) / 60 > (W < 520 ? 6 : 12) ? 120 : 60;
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Ritmo em minutos por quilómetro de cada prova, por género. Os valores estão na tabela abaixo do gráfico.' });
+    for (let t = lo; t <= hi; t += step) {
+      svg.append(sv('line', { x1: x(t), x2: x(t), y1: axisH - 4, y2: H, stroke: 'var(--grid)' }));
+      svg.append(sv('text', { x: x(t), y: 12, 'text-anchor': 'middle' }, ms(t)));
+    }
+    groups.forEach((g, i) => {
+      const y0 = axisH + i * (gH + gap);
+      const first = g.rows[0];
+      const shortRace = { 'Corrida Millennium bim': 'Millennium bim', 'FNB Maputo 10K': 'FNB 10K' }[first.corrida] || first.corrida;
+      svg.append(sv('text', { class: 'lbl', x: 0, y: y0 + 15 }, W < 560 ? shortRace + ' · ' + shortDist(first.distancia) + (first.distancia.includes('·') ? ' · ' + first.distancia.split(' · ')[1].split(' ')[0] : '') : first.corrida + ' · ' + first.distancia));
+      g.rows.forEach((r, j) => {
+        const y = y0 + labelH + j * (barH + 4);
+        const c = r.genero === 'Homens' ? 'var(--m)' : 'var(--f)';
+        svg.append(sv('line', { x1: x(+r.ritmo_p10_s), x2: x(+r.ritmo_p90_s), y1: y + barH / 2, y2: y + barH / 2, stroke: c, 'stroke-width': 2 }));
+        svg.append(sv('rect', { x: x(+r.ritmo_p25_s), width: Math.max(4, x(+r.ritmo_p75_s) - x(+r.ritmo_p25_s)), y: y + 1, height: barH - 2, rx: 4, fill: c, 'fill-opacity': 0.5 }));
+        svg.append(sv('circle', { cx: x(+r.ritmo_p50_s), cy: y + barH / 2, r: 5, fill: c, stroke: 'var(--surface)', 'stroke-width': 2 }));
+        svg.append(sv('text', { class: 'val', x: W - right + 8, y: y + barH - 1 }, ms(r.ritmo_p50_s)));
+        const hit = sv('rect', { x: 0, width: W, y: y - 2, height: barH + 4, fill: 'transparent' });
+        hit.addEventListener('pointermove', (ev) => ritmoTip.show(ev, r.corrida + ' · ' + r.distancia + ' · ' + r.genero, [
+          'Atletas: ' + int(r.n),
+          'Ritmo mediano: ' + ms(r.ritmo_p50_s) + ' /km (' + r.tempo_mediano + ')',
+          'Metade entre ' + ms(r.ritmo_p25_s) + ' e ' + ms(r.ritmo_p75_s) + ' /km',
+          '10% mais rápidos abaixo de ' + ms(r.ritmo_p10_s) + ' /km',
+        ]));
+        hit.addEventListener('pointerleave', () => ritmoTip.hide());
+        svg.append(hit);
+      });
+    });
+    ritmoBox.prepend(svg);
+  }
+
+  // ---------- prova explorer ----------
+  const sel = document.getElementById('sel-prova');
+  function drawSelect() {
+    const rs = provasDo(state.tipo);
+    if (!rs.some((r) => r.id === state.prova)) state.prova = (rs.find((r) => +r.com_tempo > 0) || rs[0]).id;
+    sel.replaceChildren(...rs.map((r) => { const o = el('option', { value: r.id }, label(r)); return o; }));
+    sel.value = state.prova;
+  }
+
+  function drawResumo() {
+    const p = D.provas.find((r) => r.id === state.prova);
+    const out = document.getElementById('prova-resumo');
+    if (!+p.com_tempo) { out.textContent = int(p.na_lista) + ' nomes na lista, sem tempos registados.'; }
+    else {
+      const med = (g) => { const r = D.ritmo.find((x) => x.id === p.id && x.genero === g); return r ? r.tempo_mediano : '—'; };
+      out.replaceChildren(el('b', { class: 'num' }, int(p.com_tempo)), document.createTextNode(' atletas com tempo, dos quais '),
+        el('b', { class: 'num' }, pct(p.pct_mulheres)), document.createTextNode(' mulheres. Tempo mediano: homens '),
+        el('b', { class: 'num' }, med('Homens')), document.createTextNode(', mulheres '), el('b', { class: 'num' }, med('Mulheres')), document.createTextNode('.'));
+    }
+    document.getElementById('prova-nota').textContent = p.nota || '';
+  }
+
+  const histBox = document.getElementById('hist-chart');
+  const histTip = tooltip(histBox);
+  function drawHist() {
+    histBox.querySelectorAll('svg, .empty-msg').forEach((n) => n.remove());
+    const rows = D.distribuicao.filter((r) => r.id === state.prova);
+    if (!rows.length) { histBox.prepend(el('p', { class: 'empty-msg' }, 'Esta prova não tem tempos.')); return; }
+    const lo = Math.min(...rows.map((r) => +r.minutos)), hi = Math.max(...rows.map((r) => +r.minutos));
+    const bins = [];
+    for (let m = lo; m <= hi; m += 5) bins.push({ m, M: 0, F: 0 });
+    rows.forEach((r) => { const b = bins.find((b) => b.m === +r.minutos); b[r.genero === 'Homens' ? 'M' : 'F'] += +r.atletas; });
+    const W = Math.max(300, histBox.clientWidth), H = 230, ml = 36, mb = 24, mt = 8;
+    const ticks = niceTicks(Math.max(...bins.map((b) => b.M + b.F)), 4);
+    const top = ticks[ticks.length - 1];
+    const y = (v) => H - mb - (v / top) * (H - mb - mt);
+    const band = (W - ml) / bins.length, bw = Math.max(1, band - Math.min(4, band * 0.2));
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Número de atletas por intervalo de 5 minutos de tempo final, homens e mulheres' });
+    ticks.forEach((t) => {
+      svg.append(sv('line', { x1: ml, x2: W, y1: y(t), y2: y(t), stroke: t === 0 ? 'var(--axis)' : 'var(--grid)' }));
+      svg.append(sv('text', { x: ml - 6, y: y(t) + 4, 'text-anchor': 'end' }, String(t)));
+    });
+    const every = Math.ceil(bins.length / Math.max(3, Math.floor((W - ml) / 56)));
+    bins.forEach((b, i) => {
+      const x = ml + i * band + (band - bw) / 2;
+      if (i % every === 0) svg.append(sv('text', { x: x + bw / 2, y: H - 6, 'text-anchor': 'middle' }, b.m >= 60 ? Math.floor(b.m / 60) + 'h' + String(b.m % 60).padStart(2, '0') : b.m + ' min'));
+      if (b.M) svg.append(sv('rect', { x, width: bw, y: y(b.M), height: y(0) - y(b.M), fill: 'var(--m)' }));
+      if (b.F) {
+        const yTop = y(b.M + b.F), h = y(b.M) - yTop - (b.M ? 2 : 0);
+        if (h > 0) svg.append(sv('rect', { x, width: bw, y: yTop, height: h, fill: 'var(--f)' }));
+      }
+      const hit = sv('rect', { x: ml + i * band, width: band, y: mt, height: H - mb - mt, fill: 'transparent' });
+      hit.addEventListener('pointermove', (ev) => histTip.show(ev, hms(b.m * 60) + ' a ' + hms(b.m * 60 + 299), ['Homens: ' + b.M, 'Mulheres: ' + b.F]));
+      hit.addEventListener('pointerleave', () => histTip.hide());
+      svg.append(hit);
+    });
+    histBox.prepend(svg);
+  }
+
+  function drawPodio() {
+    const tb = document.getElementById('podio');
+    const rs = D.podio.filter((r) => r.id === state.prova);
+    if (!rs.length) { tb.replaceChildren(el('tr')); tb.firstChild.append(el('td', { colspan: 5, class: 'muted' }, 'Sem tempos nesta prova.')); return; }
+    tb.replaceChildren(...rs.map((r) => {
+      const tr = el('tr');
+      [[r.genero, ''], [r.pos, 'r'], [r.atleta, ''], [r.tempo, 'r'], [r.pais || '—', '']].forEach(([v, c]) => tr.append(el('td', c ? { class: c } : {}, String(v))));
+      if (r.nota) { const f = el('div', { class: 'flag', title: r.nota }, 'verificar'); tr.children[3].append(f); }
+      return tr;
+    }));
+  }
+
+  function drawEscaloes() {
+    const tb = document.getElementById('escaloes');
+    const rs = D.escaloes.filter((r) => r.id === state.prova).sort((a, b) => escName(a.escalao).localeCompare(escName(b.escalao), 'pt'));
+    if (!rs.length) { tb.replaceChildren(el('tr')); tb.firstChild.append(el('td', { colspan: 5, class: 'muted' }, 'Sem tempos nesta prova.')); return; }
+    tb.replaceChildren(...rs.map((r) => {
+      const tr = el('tr');
+      [[escName(r.escalao), ''], [int(r.atletas), 'r'], [r.melhor, 'r'], [r.mediana, 'r'], [r.vencedor, '']].forEach(([v, c]) => tr.append(el('td', c ? { class: c } : {}, String(v))));
+      return tr;
+    }));
+  }
+
+  // ---------- BIM 14 km funnel ----------
+  function drawFunil() {
+    const r = D.provas.find((x) => x.id === 'bim-14');
+    const parts = [['Chegaram com tempo', +r.com_tempo, 'var(--m)'], ['Partiram, sem tempo final', +r.sem_tempo_final, 'var(--m-soft)'], ['Não partiram', +r.nao_partiram, 'var(--rest)']];
+    const total = parts.reduce((a, p) => a + p[1], 0);
+    const f = document.getElementById('funil');
+    f.setAttribute('aria-label', parts.map((p) => p[0] + ': ' + p[1]).join('; '));
+    f.replaceChildren(...parts.map(([k, v, c]) => { const d = el('div', { title: k + ': ' + int(v) }); d.style.width = (100 * v / total) + '%'; d.style.background = c; return d; }));
+    const kv = document.getElementById('funil-kv');
+    kv.replaceChildren();
+    parts.forEach(([k, v, c]) => {
+      const dt = el('dt'); const sw = el('span', { class: 'sw' }); sw.style.background = c; dt.append(sw, document.createTextNode(k));
+      kv.append(dt, el('dd', {}, int(v) + ' (' + pct(100 * v / total) + ')'));
+    });
+    kv.append(el('dt', {}, 'Total na lista'), el('dd', {}, int(r.na_lista)));
+  }
+
+  // ---------- wiring ----------
+  function drawProva() { drawResumo(); drawHist(); drawPodio(); drawEscaloes(); }
+  function drawAll() {
+    drawHeader(); drawCards(); drawRitmo(); drawSelect(); drawProva();
+    document.getElementById('chegadas').hidden = state.tipo !== 'corrida';
+  }
+  function saveHash() { history.replaceState(null, '', '#' + state.tipo + '/' + state.prova); }
+  function readHash() {
+    const [t, p] = location.hash.slice(1).split('/');
+    if (TIPOS[t]) state.tipo = t;
+    if (p && D.provas.some((r) => r.id === p && r.tipo === state.tipo)) state.prova = p;
+  }
+
+  document.querySelectorAll('#filtro button').forEach((b) => b.addEventListener('click', () => {
+    state.tipo = b.dataset.tipo;
+    document.querySelectorAll('#filtro button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    drawAll(); saveHash();
+  }));
+  sel.addEventListener('change', () => { state.prova = sel.value; drawProva(); saveHash(); });
+
+  readHash();
+  document.querySelectorAll('#filtro button').forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.tipo === state.tipo)));
+  drawAll();
+  let rt;
+  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { drawRitmo(); drawHist(); }, 100); }).observe(document.querySelector('main'));
+})();
+</script>
+</body>
+</html>
