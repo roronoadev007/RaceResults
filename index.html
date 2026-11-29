@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Resultados Corridas 2026</title>
 <meta name="description" content="Resultados da Corrida Millennium bim, da FNB Maputo 10K e da Corrida Azul Standard Bank de 2026: participação, ritmos, pódios e escalões.">
+<!-- Link previews (WhatsApp, Facebook, LinkedIn). -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:title" content="Resultados das corridas de 2026">
+<meta property="og:description" content="Millennium bim, FNB 10K e Corrida Azul: 14 perguntas respondidas com as listas oficiais de resultados.">
+<meta name="twitter:card" content="summary">
 <style>
   :root {
     color-scheme: light;
@@ -84,6 +90,18 @@
     #tipo-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .seg button { font-size: 13px; padding: 7px 10px; }
   }
+  .linkbtn { font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  .linkbtn:hover { background: var(--grid); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .chips button:hover { background: var(--grid); }
+  .chips button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .chips button:focus-visible, .toc a:focus-visible, .linkbtn:focus-visible { outline: 2px solid var(--m); outline-offset: 2px; }
+  /* Touch screens: every control at least 44px tall. */
+  @media (pointer: coarse), (max-width: 480px) {
+    .seg button, .chips button, .toc a, .linkbtn { min-height: 44px; }
+    .toc a { display: inline-flex; align-items: center; }
+  }
   .seg button:focus-visible, select:focus-visible { outline: 2px solid var(--m); outline-offset: -2px; }
 
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
@@ -104,7 +122,10 @@
   .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .chart { position: relative; min-width: 0; }
   .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .chart text { font-family: var(--font); font-size: 12px; fill: var(--muted); }
+  /* Axis labels in secondary ink: the lighter grey was under 4.5:1 at 12px. */
+  .chart text { font-family: var(--font); font-size: 12px; fill: var(--ink-2); }
+  .chart .hit { outline: none; cursor: pointer; }
+  .chart .hit:focus-visible { stroke: var(--ink); stroke-width: 2; }
   .chart text.lbl { fill: var(--ink); font-size: 13px; }
   .chart text.val { fill: var(--ink-2); font-variant-numeric: tabular-nums; }
   .tip { position: absolute; pointer-events: none; z-index: 4; background: var(--surface); color: var(--ink); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15); border-radius: 8px; padding: 8px 10px; font-size: 13px; max-width: 280px; }
@@ -189,6 +210,7 @@
       <a href="#c-dados">Erros nos resultados</a>
       <a href="#explorar">Explorar os resultados</a>
     </nav>
+    <p class="share" hidden><button type="button" class="linkbtn" id="copiar">Copiar link desta vista</button> <span class="muted" id="copiar-ok" aria-live="polite"></span></p>
   </header>
 
   <section class="chapter" id="c-atletas">
@@ -252,10 +274,7 @@
 
   <section id="prova">
     <h2>Explorar uma prova</h2>
-    <div class="controls">
-      <label for="sel-prova" class="muted">Prova</label>
-      <select id="sel-prova"></select>
-    </div>
+    <div class="chips" id="sel-prova" role="group" aria-label="Prova"></div>
     <p id="prova-resumo">—</p>
     <p class="note" id="prova-nota"></p>
 
@@ -263,6 +282,15 @@
       <h3>Quantos atletas chegaram em cada intervalo de 5 minutos</h3>
       <div class="legend"><span><span class="sw" style="background: var(--m)"></span>Homens</span><span><span class="sw" style="background: var(--f)"></span>Mulheres</span></div>
       <div class="chart" id="hist-chart"></div>
+      <details class="table-view" id="hist-tabela-wrap">
+        <summary>Ver os valores em tabela</summary>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Tempo final</th><th class="r">Homens</th><th class="r">Mulheres</th></tr></thead>
+            <tbody id="hist-tabela"></tbody>
+          </table>
+        </div>
+      </details>
     </div>
 
     <div class="stack">
@@ -378,10 +406,27 @@
   const label = (r) => r.corrida + ' · ' + r.distancia;
 
   // ---------- tooltip ----------
+  const TIPS = [];
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') TIPS.forEach((t) => { t.hidden = true; }); });
+  // A chart mark that shows its details on hover, tap and keyboard focus.
+  function bindTip(node, tip, title, lines) {
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('role', 'img');
+    node.setAttribute('class', 'hit');
+    node.setAttribute('aria-label', title + '. ' + lines.join('. '));
+    const at = (ev) => tip.show(ev, title, lines);
+    node.addEventListener('pointermove', at);
+    node.addEventListener('click', at);
+    node.addEventListener('pointerleave', () => tip.hide());
+    node.addEventListener('focus', () => { const b = node.getBoundingClientRect(); tip.show({ clientX: b.left + Math.min(b.width / 2, 120), clientY: b.top + b.height / 2 }, title, lines); });
+    node.addEventListener('blur', () => tip.hide());
+  }
   function tooltip(container) {
-    const t = el('div', { class: 'tip', role: 'status' });
+    // The tip only repeats the focused mark's aria-label, so screen readers skip it.
+    const t = el('div', { class: 'tip', 'aria-hidden': 'true' });
     t.hidden = true;
     container.append(t);
+    TIPS.push(t);
     return {
       show(ev, title, lines) {
         t.replaceChildren(el('b', {}, title), ...lines.map((l) => el('div', {}, l)));
@@ -492,7 +537,7 @@
     // The right edge keeps room for the median label written after each line.
     const x = (v) => ((v - lo) / (hi - lo)) * (W - valW);
     const step = (hi - lo) / 60 > (W < 520 ? 6 : 12) ? 120 : 60;
-    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Ritmo em minutos por quilómetro de cada prova, por género, da prova mais rápida para a mais lenta. Os valores estão na tabela abaixo do gráfico.' });
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Ritmo em minutos por quilómetro de cada prova, por género, da prova mais rápida para a mais lenta. Os valores estão na tabela abaixo do gráfico.' });
     for (let t = lo; t <= hi; t += step) {
       const anchor = t === lo ? 'start' : 'middle';
       svg.append(sv('line', { x1: x(t), x2: x(t), y1: axisH - 4, y2: H - axisH + 4, stroke: 'var(--grid)' }));
@@ -513,13 +558,12 @@
         // Median written beside the line, after its 90% end.
         svg.append(sv('text', { class: 'val', x: x(+r.ritmo_p90_s) + 6, y: y + barH - 1 }, ms(r.ritmo_p50_s) + ' /km'));
         const hit = sv('rect', { x: 0, width: W, y: y - 2, height: barH + 4, fill: 'transparent' });
-        hit.addEventListener('pointermove', (ev) => ritmoTip.show(ev, r.corrida + ' · ' + r.distancia + ' · ' + r.genero, [
+        bindTip(hit, ritmoTip, r.corrida + ' · ' + r.distancia + ' · ' + r.genero, [
           'Atletas: ' + int(r.n),
           'Ritmo mediano: ' + ms(r.ritmo_p50_s) + ' /km (tempo ' + tm(r.tempo_mediano) + ')',
           'Metade entre ' + ms(r.ritmo_p25_s) + ' e ' + ms(r.ritmo_p75_s) + ' /km',
           '10% mais rápidos abaixo de ' + ms(r.ritmo_p10_s) + ' /km',
-        ]));
-        hit.addEventListener('pointerleave', () => ritmoTip.hide());
+        ]);
         svg.append(hit);
       });
     });
@@ -528,11 +572,20 @@
 
   // ---------- prova explorer ----------
   const sel = document.getElementById('sel-prova');
+  const RACE_SHORT_ALL = { 'Corrida Millennium bim': 'Millennium bim', 'FNB Maputo 10K': 'FNB 10K', 'Corrida Azul': 'Corrida Azul' };
   function drawSelect() {
     const rs = provasDo(state.tipo);
     if (!rs.some((r) => r.id === state.prova)) state.prova = (rs.find((r) => +r.com_tempo > 0) || rs[0]).id;
-    sel.replaceChildren(...rs.map((r) => { const o = el('option', { value: r.id }, label(r)); return o; }));
-    sel.value = state.prova;
+    // One button per prova of the chosen type (at most six), instead of a long dropdown.
+    sel.replaceChildren(...rs.map((r) => {
+      const b = el('button', { type: 'button', 'aria-pressed': String(r.id === state.prova) }, (RACE_SHORT_ALL[r.corrida] || r.corrida) + ' · ' + r.distancia);
+      b.addEventListener('click', () => {
+        state.prova = r.id;
+        sel.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        drawProva(); saveHash();
+      });
+      return b;
+    }));
   }
 
   function drawResumo() {
@@ -553,17 +606,23 @@
   function drawHist() {
     histBox.querySelectorAll('svg, .empty-msg').forEach((n) => n.remove());
     const rows = D.distribuicao.filter((r) => r.id === state.prova);
+    document.getElementById('hist-tabela-wrap').hidden = !rows.length;
     if (!rows.length) { histBox.prepend(el('p', { class: 'empty-msg' }, 'Esta prova não tem tempos.')); return; }
     const lo = Math.min(...rows.map((r) => +r.minutos)), hi = Math.max(...rows.map((r) => +r.minutos));
     const bins = [];
     for (let m = lo; m <= hi; m += 5) bins.push({ m, M: 0, F: 0 });
     rows.forEach((r) => { const b = bins.find((b) => b.m === +r.minutos); b[r.genero === 'Homens' ? 'M' : 'F'] += +r.atletas; });
+    document.getElementById('hist-tabela').replaceChildren(...bins.map((b) => {
+      const tr = el('tr');
+      tr.append(el('td', {}, tm(hms(b.m * 60)) + ' a ' + tm(hms(b.m * 60 + 299))), el('td', { class: 'r' }, String(b.M)), el('td', { class: 'r' }, String(b.F)));
+      return tr;
+    }));
     const W = Math.max(300, histBox.clientWidth), H = 230, ml = 36, mb = 24, mt = 8;
     const ticks = niceTicks(Math.max(...bins.map((b) => Math.max(b.M, b.F))), 4);
     const top = ticks[ticks.length - 1];
     const y = (v) => H - mb - (v / top) * (H - mb - mt);
     const band = (W - ml) / bins.length, bw = Math.max(1, band - Math.min(4, band * 0.2));
-    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Número de atletas por intervalo de 5 minutos de tempo final, homens e mulheres' });
+    const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Número de atletas por intervalo de 5 minutos de tempo final, homens e mulheres' });
     ticks.forEach((t) => {
       svg.append(sv('line', { x1: ml, x2: W, y1: y(t), y2: y(t), stroke: t === 0 ? 'var(--axis)' : 'var(--grid)' }));
       svg.append(sv('text', { x: ml - 6, y: y(t) + 4, 'text-anchor': 'end' }, String(t)));
@@ -577,8 +636,7 @@
       if (b.M) svg.append(sv('rect', { x, width: half, y: y(b.M), height: y(0) - y(b.M), fill: 'var(--m)' }));
       if (b.F) svg.append(sv('rect', { x: x + half + 2, width: half, y: y(b.F), height: y(0) - y(b.F), fill: 'var(--f)' }));
       const hit = sv('rect', { x: ml + i * band, width: band, y: mt, height: H - mb - mt, fill: 'transparent' });
-      hit.addEventListener('pointermove', (ev) => histTip.show(ev, tm(hms(b.m * 60)) + ' a ' + tm(hms(b.m * 60 + 299)), ['Homens: ' + b.M, 'Mulheres: ' + b.F]));
-      hit.addEventListener('pointerleave', () => histTip.hide());
+      bindTip(hit, histTip, tm(hms(b.m * 60)) + ' a ' + tm(hms(b.m * 60 + 299)), ['Homens: ' + b.M, 'Mulheres: ' + b.F]);
       svg.append(hit);
     });
     histBox.prepend(svg);
@@ -587,12 +645,17 @@
   function drawPodio() {
     const tb = document.getElementById('podio');
     const rs = D.podio.filter((r) => r.id === state.prova);
-    document.getElementById('podio-nota').textContent = state.prova.startsWith('bim') ? 'A lista da Millennium bim não indica o país.' : '';
+    // The "verificar" reason is written out under the table: a title tooltip never shows on touch screens.
+    const flagged = rs.filter((r) => r.nota);
+    document.getElementById('podio-nota').textContent = [
+      state.prova.startsWith('bim') ? 'A lista da Millennium bim não indica o país.' : '',
+      flagged.length ? `Os tempos marcados com "verificar" são mais rápidos que o do vencedor federado do mesmo género e devem ser confirmados com a organização.` : '',
+    ].filter(Boolean).join(' ');
     if (!rs.length) { tb.replaceChildren(el('tr')); tb.firstChild.append(el('td', { colspan: 5, class: 'muted' }, 'Sem tempos nesta prova.')); return; }
     tb.replaceChildren(...rs.map((r) => {
       const tr = el('tr');
       [[r.genero, ''], [r.pos, 'r'], [nameCase(r.atleta), ''], [tm(r.tempo), 'r'], [r.pais || '—', '']].forEach(([v, c]) => tr.append(el('td', c ? { class: c } : {}, String(v))));
-      if (r.nota) { const f = el('div', { class: 'flag', title: r.nota }, 'verificar'); tr.children[3].append(f); }
+      if (r.nota) { const f = el('div', { class: 'flag' }, 'verificar'); tr.children[3].append(f); }
       return tr;
     }));
   }
@@ -870,7 +933,6 @@
     document.querySelectorAll('#filtro button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
     drawAll(); saveHash();
   }));
-  sel.addEventListener('change', () => { state.prova = sel.value; drawProva(); saveHash(); });
 
   // Opening sentence for the whole page (all categories).
   document.getElementById('lede-global').replaceChildren(
@@ -878,6 +940,18 @@
     document.createTextNode(' chegadas com tempo, e '), el('b', { class: 'num' }, int(A.q1_varias_corridas.pessoas)),
     document.createTextNode(' pessoas correram mais do que uma. Cada secção abaixo responde a uma pergunta sobre estes resultados.'));
   drawQuestions();
+
+  // "Copy link" only makes sense when the page is served from a site, not opened as a file.
+  if (/^https?:$/.test(location.protocol)) {
+    const share = document.querySelector('.share');
+    share.hidden = false;
+    document.getElementById('copiar').addEventListener('click', async () => {
+      const ok = document.getElementById('copiar-ok');
+      try { await navigator.clipboard.writeText(location.href); ok.textContent = 'Link copiado.'; }
+      catch { ok.textContent = 'Não foi possível copiar. Copie o endereço da barra do navegador.'; }
+      setTimeout(() => { ok.textContent = ''; }, 4000);
+    });
+  }
   readHash();
   document.querySelectorAll('#filtro button').forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.tipo === state.tipo)));
   drawAll();
