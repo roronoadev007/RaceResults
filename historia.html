@@ -182,11 +182,11 @@
     <div class="big">2 598 <small>pessoas nos 10 km</small></div>
     <h3>Nenhuma outra prova das três corridas teve tanta gente. Vê a meta a encher.</h3>
     <div class="card">
-      <p class="readout" aria-live="polite">Ao fim de <b id="m-t">—</b> de prova, já tinham chegado <b id="m-n">—</b> pessoas.</p>
+      <p class="readout" id="m-readout" aria-live="polite">Ao fim de <b id="m-t">—</b> de prova, já tinham chegado <b id="m-n">—</b> pessoas.</p>
       <div class="mini" id="m-bars" aria-hidden="true"></div>
       <div class="axis"><span id="m-lo">—</span><span id="m-hi">—</span></div>
       <input type="range" id="m-slider" aria-label="Tempo de prova">
-      <div class="row"><button type="button" class="btn" id="m-play">▶ Ver a meta a encher</button></div>
+      <div class="row"><button type="button" class="btn" id="m-play" style="min-width: 190px">▶ Ver a meta a encher</button></div>
       <p class="ctx">No momento de maior movimento, chegavam 44 pessoas por minuto.</p>
     </div>
   </section>
@@ -406,15 +406,29 @@
     ms.setAttribute('aria-valuetext', `${hm(t)}: ${int(n)} pessoas`);
     drawMini(document.getElementById('m-bars'), fb, (b) => (b.m + 5 <= t ? 'on' : ''));
   };
-  ms.addEventListener('input', fnbUpdate); fnbUpdate();
-  let timer = null;
-  document.getElementById('m-play').addEventListener('click', () => {
-    clearInterval(timer);
+  fnbUpdate();
+  // One button plays, pauses and resumes. Dragging or using the arrow keys pauses at that point.
+  const play = document.getElementById('m-play'), readout = document.getElementById('m-readout');
+  const LABEL = { fresh: '▶ Ver a meta a encher', playing: '❚❚ Pausar', paused: '▶ Continuar', ended: '↻ Ver outra vez' };
+  let timer = null, mode = 'fresh';
+  const setMode = (m) => {
+    mode = m;
+    if (m !== 'playing') { clearInterval(timer); timer = null; }
+    play.textContent = LABEL[m];
+    // Screen readers hear the number when it stops, not at every step.
+    readout.setAttribute('aria-live', m === 'playing' ? 'off' : 'polite');
+  };
+  const atEnd = () => +ms.value >= +ms.max;
+  const stopHere = () => setMode(atEnd() ? 'ended' : 'paused');
+  play.addEventListener('click', () => {
     if (reduce) { ms.value = ms.max; fnbUpdate(); return; }
-    ms.value = ms.min; fnbUpdate();
-    timer = setInterval(() => { ms.value = +ms.value + 5; fnbUpdate(); if (+ms.value >= +ms.max) clearInterval(timer); }, 160);
+    if (mode === 'playing') { stopHere(); return; }
+    if (mode !== 'paused') { ms.value = ms.min; fnbUpdate(); }
+    setMode('playing');
+    timer = setInterval(() => { ms.value = +ms.value + 5; fnbUpdate(); if (atEnd()) setMode('ended'); }, 320);
   });
-  ms.addEventListener('pointerdown', () => clearInterval(timer));
+  ms.addEventListener('pointerdown', () => { if (mode === 'playing') stopHere(); });
+  ms.addEventListener('input', () => { fnbUpdate(); if (!reduce) stopHere(); });
 
   // Corrida Azul: the queue at the start
   const qName = { 'azul-12p': '12 km populares', 'azul-7': '7 km caminhada', 'azul-12c': '12 km colaboradores', 'azul-21f': '21 km federados', 'azul-21v': '21 km veteranos' };
