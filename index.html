@@ -164,8 +164,7 @@
   .explore { display: flex; flex-direction: column; gap: 40px; border-top: 1px solid var(--border); padding-top: 32px; }
   .qgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
   .q { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  .q .qn { font-size: 12px; color: var(--ink-2); }
-  .q h3 { font-size: 17px; line-height: 1.35; margin-top: -8px; text-wrap: pretty; }
+  .q h3 { font-size: 17px; line-height: 1.35; text-wrap: pretty; }
   .q h4 { font-size: 13px; font-weight: 600; margin: 0; color: var(--ink-2); }
   .q .how { font-size: 13px; color: var(--ink-2); max-width: none; }
   .bars { display: grid; grid-template-columns: minmax(0, 38%) 1fr auto; gap: 8px 10px; align-items: center; font-size: 13px; }
@@ -709,9 +708,9 @@
   const minutes = (s) => ms(s);
   const isMain = (id) => (prova(id).com_tempo >= 50);
 
-  function question(id, num, title, how, ...body) {
+  function question(id, title, how, ...body) {
     const box = document.getElementById(id);
-    box.replaceChildren(el('div', { class: 'qn' }, 'Pergunta ' + num), el('h3', {}, title), ...body.filter(Boolean), el('p', { class: 'how' }, how));
+    box.replaceChildren(el('h3', {}, title), ...body.filter(Boolean), el('p', { class: 'how' }, how));
   }
   // Horizontal bars: rows = [{ label, vals: [{ v, text, color }] }]; one shared scale.
   function bars(rows, opts = {}) {
@@ -752,7 +751,7 @@
     const q1 = A.q1_varias_corridas;
     const exact = Object.values(q1.combinacoes_so_exato).reduce((a, b) => a + b, 0);
     const C = q1.combinacoes;
-    question('q1', 1, `${int(q1.pessoas)} pessoas correram mais do que uma corrida, e ${int(C['bim+fnb+azul'])} fizeram as três`,
+    question('q1', `${int(q1.pessoas)} pessoas correram mais do que uma corrida, e ${int(C['bim+fnb+azul'])} fizeram as três`,
       `Atletas com tempo, juntados entre corridas pelo nome e pelo género. ${int(exact)} têm o nome escrito da mesma maneira; os outros ${int(q1.pessoas - exact)} têm pequenas diferenças de grafia. ${q1.nomes_ambiguos_excluidos} nomes repetidos dentro da mesma corrida ficaram de fora.`,
       bars([['bim+fnb+azul', 'As três corridas'], ['fnb+azul', 'Só FNB e Corrida Azul'], ['bim+fnb', 'Só Millennium bim e FNB'], ['bim+azul', 'Só Millennium bim e Corrida Azul']]
         .map(([k, l]) => ({ label: l, vals: [{ v: C[k] || 0, text: int(C[k] || 0) }] }))),
@@ -772,7 +771,7 @@
       split.append(el('div', {}, RACE_NAME[r.de] + ' → ' + RACE_NAME[r.para]), row,
         el('div', { class: 'sub' }, `${int(r.n)} atletas · variação mediana ${signed(r.mediana_pct)}`));
     });
-    question('q2', 2, `Da FNB para a Corrida Azul, ${pc(f2a.pct_melhorou_2)} dos atletas melhoraram; da Millennium bim para a FNB, ${pc(b2f.pct_piorou_2)} pioraram`,
+    question('q2', `Da FNB para a Corrida Azul, ${pc(f2a.pct_melhorou_2)} dos atletas melhoraram; da Millennium bim para a FNB, ${pc(b2f.pct_piorou_2)} pioraram`,
       'Compara o tempo de cada atleta convertido para 10 km, só para quem correu abaixo de 8 min/km nas duas provas. "Igual" é uma diferença de menos de 2%. Os percursos, o calor e a hora de partida mudam de corrida para corrida, por isso uma mudança que apanha quase todos vem provavelmente da prova e não da forma dos atletas.',
       legend([['var(--m)', 'Melhoraram'], ['var(--rest)', 'Iguais'], ['var(--neg)', 'Pioraram']]), split);
 
@@ -781,7 +780,7 @@
     const three = q3.flatMap((g) => g.atletas).filter((a) => a.corridas.length === 3);
     const m3 = q3.find((g) => g.genero === 'M'), f3 = q3.find((g) => g.genero === 'F');
     const herAzul = f3.atletas.some((a) => a.corridas.includes('azul'));
-    question('q3', 3, (three.length ? `${three.map((a) => nameCase(a.nome)).join(' e ')} esteve no top 10 das três corridas. ` : '') +
+    question('q3', (three.length ? `${three.map((a) => nameCase(a.nome)).join(' e ')} esteve no top 10 das três corridas. ` : '') +
         `Ao todo, ${m3.no_top10_de_2 + m3.no_top10_de_3} homens e ${f3.no_top10_de_2 + f3.no_top10_de_3} mulheres repetiram o top 10`,
       'Top 10 de homens e de mulheres em cada corrida, juntando todas as provas de corrida pelo tempo equivalente a 10 km.' + (herAzul ? '' : ' Nenhuma das mulheres do top 10 da Corrida Azul estava no top 10 das outras corridas.'),
       table(['Atleta', 'Género', 'Millennium bim', 'FNB', 'Corrida Azul'],
@@ -790,7 +789,7 @@
     // 4. Start congestion at the Corrida Azul
     const q4 = A.q4_partida_azul.filter((r) => r.id !== 'azul-7d').sort((a, b) => b.mediana_s - a.mediana_s);
     const p12 = q4.find((r) => r.id === 'azul-12p');
-    question('q4', 4, `Na Corrida Azul, metade dos populares dos 12 km levou mais de ${minutes(p12.mediana_s)} a passar a linha de partida`,
+    question('q4', `Na Corrida Azul, metade dos populares dos 12 km levou mais de ${minutes(p12.mediana_s)} a passar a linha de partida`,
       'Diferença entre o tempo oficial (contado desde o tiro de partida) e o tempo de chip (desde que o atleta passa a linha). Só a Corrida Azul publica os dois. Os 7 atletas em cadeira de rodas ou triciclo têm todos cerca de 5 minutos de diferença, provavelmente porque partiram noutro momento, e não entram aqui.',
       bars(q4.map((r) => ({ label: listName(r.id), vals: [{ v: r.mediana_s, text: `${minutes(r.mediana_s)} · ${pc(r.pct_mais_3min)} > 3 min` }] }))),
       el('p', { class: 'muted' }, `O atleta que mais esperou levou ${minutes(Math.max(...q4.map((r) => r.max_s)))} a chegar à linha de partida.`));
@@ -801,7 +800,7 @@
     const big = groups.filter((r) => r.inscritos >= 100)[0];
     const tot6 = q6.find((r) => r.por === 'total');
     const gen6 = q6.filter((r) => r.por === 'genero');
-    question('q6', 6, `Na Millennium bim, ${pc(big.pct_nao_partiu)} dos ${big.grupo.toLowerCase()} inscritos nos 14 km não partiram, contra ${pc(tot6.pct_nao_partiu)} no total`,
+    question('q6', `Na Millennium bim, ${pc(big.pct_nao_partiu)} dos ${big.grupo.toLowerCase()} inscritos nos 14 km não partiram, contra ${pc(tot6.pct_nao_partiu)} no total`,
       'Inscritos nos 14 km que aparecem na lista como "não partiu". A caminhada de 7 km não teve cronometragem e não entra. Os dados não dizem porque é que as pessoas faltaram: essa é uma pergunta para o questionário.',
       bars(groups.map((r) => ({ label: r.grupo, vals: [{ v: r.pct_nao_partiu, text: `${pc(r.pct_nao_partiu)} · ${int(r.nao_partiu)} de ${int(r.inscritos)}` }] })), { max: 100 }),
       el('h4', {}, 'Partiram mas não tiveram tempo final'),
@@ -810,14 +809,14 @@
     // 5. Finish-line peaks
     const q5 = A.q5_chegadas.filter((r) => r.n >= 100).sort((a, b) => b.pico_por_minuto - a.pico_por_minuto);
     const top5 = q5.filter((r) => r.pico_por_minuto === q5[0].pico_por_minuto);
-    question('q5', 5, `No pico, chegaram ${q5[0].pico_por_minuto} pessoas por minuto à meta, nos ${top5.map((r) => inText(r.id)).join(' e nos ')}`,
+    question('q5', `No pico, chegaram ${q5[0].pico_por_minuto} pessoas por minuto à meta, nos ${top5.map((r) => inText(r.id)).join(' e nos ')}`,
       'Chegadas em cada minuto do tempo oficial, prova a prova. Não dá para somar as provas de uma corrida, porque não sabemos a que horas partiu cada uma.',
       bars(q5.map((r) => ({ label: listName(r.id), vals: [{ v: r.pico_por_minuto, text: `${r.pico_por_minuto}/min · ${r.pico_5min} em 5 min` }] }))));
 
     // 7. Women by list
     const q7 = A.q7_mulheres_por_lista.filter((r) => r.n >= 50).sort((a, b) => b.pct_mulheres - a.pct_mulheres);
     const runs7 = q7.filter((r) => prova(r.id).tipo === 'corrida');
-    question('q7', 7, `As mulheres são ${pc(runs7[0].pct_mulheres)} dos ${inText(runs7[0].id)}, mas só ${pc(runs7.at(-1).pct_mulheres)} dos ${inText(runs7.at(-1).id)}`,
+    question('q7', `As mulheres são ${pc(runs7[0].pct_mulheres)} dos ${inText(runs7[0].id)}, mas só ${pc(runs7.at(-1).pct_mulheres)} dos ${inText(runs7.at(-1).id)}`,
       'Percentagem de mulheres entre quem terminou. A linha tracejada marca os 50%. Quanto mais longa e competitiva a prova, menos mulheres.',
       bars(q7.map((r) => ({ label: listName(r.id), vals: [{ v: r.pct_mulheres, text: pc(r.pct_mulheres), color: 'var(--f)' }] })), { max: 100, ref: 50 }));
 
@@ -843,7 +842,7 @@
       });
       pyrs.append(p);
     });
-    question('q8', 8, `${pc((100 * young) / all8)} dos participantes da FNB e da Corrida Azul têm entre 20 e 39 anos`,
+    question('q8', `${pc((100 * young) / all8)} dos participantes da FNB e da Corrida Azul têm entre 20 e 39 anos`,
       'Todos os participantes com tempo, incluindo a caminhada. A Millennium bim não publica idades, só escalões próprios.',
       legend([['var(--m)', 'Homens'], ['var(--f)', 'Mulheres']]), pyrs);
 
@@ -851,7 +850,7 @@
     const q9 = A.q9_mais_de_10min_km.filter((r) => r.n >= 50).sort((a, b) => b.pct_acima_10 - a.pct_acima_10);
     const p9 = q9.find((r) => r.id === 'azul-12p');
     const zero9 = q9.filter((r) => r.pct_acima_10 === 0);
-    question('q9', 9, `Nos 12 km populares da Corrida Azul, ${pc(p9.pct_acima_10)} fizeram mais de 10 minutos por quilómetro` + (zero9.length ? '; nos 21 km, ninguém' : ''),
+    question('q9', `Nos 12 km populares da Corrida Azul, ${pc(p9.pct_acima_10)} fizeram mais de 10 minutos por quilómetro` + (zero9.length ? '; nos 21 km, ninguém' : ''),
       'Parte de quem terminou com um ritmo acima de 10 min/km, que é mais ou menos o ritmo de quem anda depressa.',
       bars(q9.map((r) => ({ label: listName(r.id), vals: [{ v: r.pct_acima_10, text: pc(r.pct_acima_10) }] })), { max: 100 }));
 
@@ -866,13 +865,13 @@
         (r.no_top10 ? ` ${r.no_top10} ficaram no top 10 de uma prova.` : '')));
       list10.append(li);
     });
-    question('q10', 10, `Cerca de ${dec(avg10)}% dos participantes vêm de fora de Moçambique`,
+    question('q10', `Cerca de ${dec(avg10)}% dos participantes vêm de fora de Moçambique`,
       'Percentagem de estrangeiros entre quem terminou.', list10);
 
     // 11. Most contested race
     const q11 = A.q11_profundidade.filter((r) => isMain(r.id) && prova(r.id).tipo === 'corrida' && r.gap_1_10_pct !== null);
     const f11 = q11.filter((r) => r.genero === 'F').sort((a, b) => a.gap_1_10_pct - b.gap_1_10_pct)[0];
-    question('q11', 11, `A prova feminina mais disputada foi a dos ${inText(f11.id)}: a 10.ª ficou a ${dec(f11.gap_1_10_pct)}% da vencedora`,
+    question('q11', `A prova feminina mais disputada foi a dos ${inText(f11.id)}: a 10.ª ficou a ${dec(f11.gap_1_10_pct)}% da vencedora`,
       'Quanto menor a diferença entre o 1.º e o 10.º lugar, mais disputada a prova. A última coluna conta os atletas que correram abaixo de 4 min/km.',
       table(['Prova', 'Género', '1.º', '10.º', 'Diferença', '< 4 min/km'],
         q11.sort((a, b) => a.gap_1_10_pct - b.gap_1_10_pct).map((r) => [listName(r.id), r.genero === 'M' ? 'Homens' : 'Mulheres', tm(hms(r.primeiro_s)), tm(hms(r.decimo_s)), dec(r.gap_1_10_pct) + '%', r.abaixo_4min_km]), [2, 3, 4, 5]));
@@ -881,7 +880,7 @@
     const q12 = A.q12_diferenca_genero.filter((r) => isMain(r.id) && prova(r.id).tipo === 'corrida');
     const fnb12 = q12.find((r) => r.id === 'fnb-10');
     const neg12 = q12.filter((r) => r.gap_vencedores_pct < 0);
-    question('q12', 12, `Na FNB 10 km, a vencedora fez mais ${pc(fnb12.gap_vencedores_pct)} de tempo que o vencedor; a meio da lista, a diferença sobe para ${pc(fnb12.gap_medianas_pct)}`,
+    question('q12', `Na FNB 10 km, a vencedora fez mais ${pc(fnb12.gap_vencedores_pct)} de tempo que o vencedor; a meio da lista, a diferença sobe para ${pc(fnb12.gap_medianas_pct)}`,
       'Quanto mais tempo as mulheres fizeram que os homens, em percentagem.' + (neg12.length ? ` Nos ${neg12.map((r) => inText(r.id)).join(' e nos ')}, a vencedora foi mais rápida que o vencedor (diferença negativa, sem barra).` : ''),
       legend([['var(--m-soft)', 'Vencedores'], ['var(--m)', 'Atletas a meio da lista']]),
       bars(q12.map((r) => ({ label: listName(r.id), vals: [{ v: r.gap_vencedores_pct, text: signed(r.gap_vencedores_pct), color: 'var(--m-soft)' }, { v: r.gap_medianas_pct, text: signed(r.gap_medianas_pct) }] }))));
@@ -897,7 +896,7 @@
       ['Millennium bim 14 km', 'Colaboradores, mais de 40', ms(bimRow(/Colaboradores Masc.*mais/).ritmo_mediano_s), ms(bimRow(/Colaboradores Fem.*mais/).ritmo_mediano_s)],
       ['Millennium bim 14 km', 'Populares (18–39 H, 18–34 M)', ms(bimRow(/Populares - Masc/).ritmo_mediano_s), ms(bimRow(/Populares - Fem/).ritmo_mediano_s)],
     ];
-    question('q13', 13, `Na Corrida Azul, os homens colaboradores correram mais depressa que os populares: ${ms(az('azul-12c', 'M').ritmo_mediano_s)} contra ${ms(az('azul-12p', 'M').ritmo_mediano_s)} por km`,
+    question('q13', `Na Corrida Azul, os homens colaboradores correram mais depressa que os populares: ${ms(az('azul-12c', 'M').ritmo_mediano_s)} contra ${ms(az('azul-12p', 'M').ritmo_mediano_s)} por km`,
       'Ritmo mediano em minutos por quilómetro. Nas mulheres a diferença é pequena. Na Millennium bim os escalões de colaboradores e de populares têm idades diferentes, por isso a comparação é só indicativa.',
       table(['Corrida', 'Grupo', 'Homens', 'Mulheres'], rows13, [2, 3]));
 
@@ -912,7 +911,7 @@
     ];
     const ul = el('ul', { class: 'checks' });
     items.forEach(([n, t]) => { const li = el('li'); li.append(el('b', {}, int(n)), el('span', {}, t)); ul.append(li); });
-    question('q14', 14, `${pc((100 * q14.azul_21v_escalao_abaixo_40) / q14.azul_21v_n)} dos "veteranos 40+" da Corrida Azul estão num escalão de menos de 40 anos`,
+    question('q14', `${pc((100 * q14.azul_21v_escalao_abaixo_40) / q14.azul_21v_n)} dos "veteranos 40+" da Corrida Azul estão num escalão de menos de 40 anos`,
       'Contagens para mostrar às organizações. A página não identifica os atletas.', ul);
   }
 
