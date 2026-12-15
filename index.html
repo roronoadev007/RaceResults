@@ -962,8 +962,12 @@
     drawSelect(); drawBoard(); drawRitmo(); drawProva(); drawFunil(); syncLegends();
     document.getElementById('chegadas').hidden = state.tipo !== 'corrida';
   }
+  // The link records the filter only after the visitor changes it, so a link to a section (#mais) still works.
   function saveHash() {
     history.replaceState(null, '', '#' + state.tipo + '/' + state.prova + (state.gen === 'todos' ? '' : '/' + state.gen));
+    updateJump();
+  }
+  function updateJump() {
     const p = D.provas.find((r) => r.id === state.prova);
     document.getElementById('jump-txt').textContent = (RACE_SHORT_ALL[p.corrida] || p.corrida) + ' · ' + shortDist(p.distancia) + (state.gen === 'todos' ? '' : ' · ' + state.gen);
   }
@@ -1007,7 +1011,7 @@
   }
   readHash();
   syncTipo(); syncGen();
-  drawAll(); saveHash();
+  drawAll(); updateJump();
   let rt;
   new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { drawRitmo(); drawHist(); }, 100); }).observe(document.querySelector('main'));
 })();
