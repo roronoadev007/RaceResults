@@ -476,9 +476,11 @@
     const lo = Math.floor(P[id][0] / 60), hi = Math.ceil(P[id][100] / 60);
     if (reset) { meT.min = lo; meT.max = hi; meT.step = 1; meT.value = Math.round(P[id][50] / 60); }
     const t = +meT.value;
-    const after = Math.max(0, Math.min(100, Math.round(100 - share(id, t * 60))));
+    // 'Faster than everyone' only when faster than the winner; otherwise at most 99%.
+    const first = t * 60 < P[id][0];
+    const after = first ? 100 : Math.max(0, Math.min(99, Math.round(100 - share(id, t * 60))));
     document.getElementById('me-t').textContent = hm(t);
-    document.getElementById('me-res').innerHTML = after >= 99 ? '<b>1.º lugar</b> ou perto disso. Mais rápido que toda a gente.' : `<b>${after}%</b> das pessoas chegaram depois de ti.`;
+    document.getElementById('me-res').innerHTML = first ? '<b>1.º lugar.</b> Mais rápido que toda a gente nesta prova.' : `<b>${after}%</b> das pessoas chegaram depois de ti.`;
     meT.setAttribute('aria-valuetext', `${hm(t)}: ${after}% das pessoas chegaram depois`);
     document.getElementById('me-lo').textContent = hm(lo); document.getElementById('me-hi').textContent = hm(hi);
     drawMini(document.getElementById('me-bars'), bs, (b) => (t >= b.m && t < b.m + 5 ? 'me' : b.m + 5 <= t ? 'on' : ''));
