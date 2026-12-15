@@ -204,6 +204,20 @@
   .q h3 { font-size: 17px; line-height: 1.35; text-wrap: pretty; }
   .q h4 { font-size: 13px; font-weight: 600; margin: 0; color: var(--ink-2); }
   .q .how { font-size: 13px; color: var(--ink-2); max-width: none; }
+  /* The method sits behind "Como foi medido" so the finding comes first. */
+  details.how summary { cursor: pointer; font-size: 13px; color: var(--ink-2); min-height: 32px; display: flex; align-items: center; }
+  details.how p { margin-top: 4px; font-size: 13px; color: var(--ink-2); max-width: none; }
+  /* Highlights: one wide card, then four in two columns. */
+  .dgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .dgrid > .q:first-child { grid-column: 1 / -1; }
+  @media (max-width: 860px) { .dgrid { grid-template-columns: 1fr; } }
+  .kpi { display: flex; flex-direction: column; gap: 4px; }
+  .kpi b { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 15px; color: var(--ink); }
+  details.more { border-top: 1px solid var(--border); padding-top: 8px; }
+  details.more > summary { cursor: pointer; font-size: 18px; font-weight: 600; padding: 12px 0; min-height: 44px; }
+  details.more[open] > summary { margin-bottom: 16px; }
+  details.more .chapter + .chapter { margin-top: 32px; }
   .bars { display: grid; grid-template-columns: minmax(0, 38%) 1fr auto; gap: 8px 10px; align-items: center; font-size: 13px; }
   .bars .track { position: relative; display: flex; flex-direction: column; gap: 2px; }
   .bars .fill { height: 10px; border-radius: 0 4px 4px 0; min-width: 2px; }
@@ -240,11 +254,8 @@
     <p class="muted">Três corridas patrocinadas por bancos, de 25 de outubro a 29 de novembro de 2026. Dados das listas oficiais de resultados.</p>
     <nav class="toc" aria-label="Secções">
       <a href="#explorar">Placar e resultados</a>
-      <a href="#c-atletas">Os mesmos atletas</a>
-      <a href="#c-org">Organização</a>
-      <a href="#c-quem">Quem participa</a>
-      <a href="#c-comp">Competição</a>
-      <a href="#c-dados">Erros nos resultados</a>
+      <a href="#destaques">Cinco destaques</a>
+      <a href="#mais">Mais perguntas</a>
       <a href="historia.html">Ler a história das três corridas →</a>
     </nav>
     <p class="share" hidden><button type="button" class="linkbtn" id="copiar">Copiar link desta vista</button> <span class="muted" id="copiar-ok" aria-live="polite"></span></p>
@@ -271,7 +282,7 @@
       <div class="chips" id="sel-prova" role="group" aria-labelledby="l-prova"></div>
     </div>
   </div>
-  <p class="muted" style="margin-top: -24px">O filtro muda o placar, a prova e os ritmos. Cada categoria é contada à parte: estes números não juntam corredores, caminhantes e cadeiras de rodas. As perguntas mais abaixo não mudam com o filtro; cada cartão diz que provas inclui.</p>
+  <p class="muted" style="margin-top: -24px">O filtro muda o placar, a prova e os ritmos. Cada categoria é contada à parte: estes números não juntam corredores, caminhantes e cadeiras de rodas. Os destaques mais abaixo não mudam com o filtro; cada um diz que provas inclui.</p>
 
   <section id="placar" aria-labelledby="h-board">
     <h2 id="h-board">Placar · <span id="board-tipo">—</span></h2>
@@ -351,26 +362,34 @@
   </section>
   </div>
 
-  <section class="chapter" id="c-atletas">
-    <h2 class="kicker">Os mesmos atletas nas três corridas</h2>
-    <div class="qgrid"><article class="q" id="q1"></article><article class="q" id="q2"></article><article class="q" id="q3"></article></div>
+  <section id="destaques" aria-labelledby="h-dest">
+    <h2 id="h-dest" class="big-h" style="margin-bottom: 14px">Cinco coisas que os resultados mostram</h2>
+    <div class="dgrid"><article class="q" id="q1"></article><article class="q" id="q6"></article><article class="q" id="q4"></article><article class="q" id="q9"></article><article class="q" id="q12"></article></div>
   </section>
-  <section class="chapter" id="c-org">
-    <h2 class="kicker">Organização</h2>
-    <div class="qgrid"><article class="q" id="q4"></article><article class="q" id="q6"></article><article class="q" id="q5"></article></div>
-  </section>
-  <section class="chapter" id="c-quem">
-    <h2 class="kicker">Quem participa</h2>
-    <div class="qgrid"><article class="q" id="q7"></article><article class="q" id="q8"></article><article class="q" id="q9"></article><article class="q" id="q10"></article></div>
-  </section>
-  <section class="chapter" id="c-comp">
-    <h2 class="kicker">Competição</h2>
-    <div class="qgrid"><article class="q" id="q11"></article><article class="q" id="q12"></article><article class="q" id="q13"></article></div>
-  </section>
-  <section class="chapter" id="c-dados">
-    <h2 class="kicker">Erros nos resultados</h2>
-    <div class="qgrid"><article class="q" id="q14"></article></div>
-  </section>
+
+  <details class="more" id="mais">
+    <summary>Mais perguntas (9)</summary>
+    <section class="chapter" id="c-atletas">
+      <h2 class="kicker">Os mesmos atletas nas três corridas</h2>
+      <div class="qgrid"><article class="q" id="q2"></article><article class="q" id="q3"></article></div>
+    </section>
+    <section class="chapter" id="c-org">
+      <h2 class="kicker">Organização</h2>
+      <div class="qgrid"><article class="q" id="q5"></article></div>
+    </section>
+    <section class="chapter" id="c-quem">
+      <h2 class="kicker">Quem participa</h2>
+      <div class="qgrid"><article class="q" id="q7"></article><article class="q" id="q8"></article><article class="q" id="q10"></article></div>
+    </section>
+    <section class="chapter" id="c-comp">
+      <h2 class="kicker">Competição</h2>
+      <div class="qgrid"><article class="q" id="q11"></article><article class="q" id="q13"></article></div>
+    </section>
+    <section class="chapter" id="c-dados">
+      <h2 class="kicker">Erros nos resultados</h2>
+      <div class="qgrid"><article class="q" id="q14"></article></div>
+    </section>
+  </details>
 
   <button type="button" class="jump" id="jump" hidden>Filtro: <b id="jump-txt">—</b></button>
 
@@ -749,7 +768,9 @@
 
   function question(id, title, how, ...body) {
     const box = document.getElementById(id);
-    box.replaceChildren(el('h3', {}, title), ...body.filter(Boolean), el('p', { class: 'how' }, how));
+    const method = el('details', { class: 'how' });
+    method.append(el('summary', {}, 'Como foi medido'), el('p', {}, how));
+    box.replaceChildren(el('h3', {}, title), ...body.filter(Boolean), method);
   }
   // Horizontal bars: rows = [{ label, vals: [{ v, text, color }] }]; one shared scale.
   function bars(rows, opts = {}) {
@@ -956,6 +977,33 @@
       'Contagens para mostrar às organizações. A página não identifica os atletas.', ul);
   }
 
+  // ---------- the five highlights ----------
+  // Same cards as the questions, with a big number first and a shorter title.
+  function drawHighlights() {
+    const q1 = A.q1_varias_corridas;
+    const g6 = A.q6_faltas_bim.filter((r) => r.dist === '14km');
+    const colab = g6.find((r) => r.por === 'grupo' && r.grupo === 'Colaboradores'), all6 = g6.find((r) => r.por === 'total');
+    const p12 = A.q4_partida_azul.find((r) => r.id === 'azul-12p');
+    const q9 = A.q9_mais_de_10min_km, p9 = q9.find((r) => r.id === 'azul-12p');
+    const none21 = q9.filter((r) => /^azul-21/.test(r.id)).every((r) => r.pct_acima_10 === 0);
+    const f12 = A.q12_diferenca_genero.find((r) => r.id === 'fnb-10');
+    const H = {
+      q1: [int(q1.pessoas), 'pessoas correram mais do que uma corrida', `${int(q1.combinacoes['bim+fnb+azul'])} fizeram as três`],
+      q6: [pc(colab.pct_nao_partiu), 'dos colaboradores inscritos nos 14 km da Millennium bim aparecem como «não partiu»', `No total dos 14 km foram ${pc(all6.pct_nao_partiu)}`],
+      q4: [minutes(p12.mediana_s) + ' min', 'ou mais: o tempo que metade dos populares dos 12 km levou a passar a linha de partida', 'Corrida Azul'],
+      q9: [pc(p9.pct_acima_10), 'dos 12 km populares da Corrida Azul foram mais devagar que 10 min/km', none21 ? 'Nos 21 km, ninguém' : ''],
+      q12: ['+' + pc(f12.gap_medianas_pct), 'de tempo das mulheres em relação aos homens, a meio da lista da FNB 10 km', `Entre os vencedores, a diferença foi de ${pc(f12.gap_vencedores_pct)}`],
+    };
+    Object.entries(H).forEach(([id, [big, label, title]]) => {
+      const box = document.getElementById(id);
+      const k = el('div', { class: 'kpi' });
+      k.append(el('b', {}, big), el('span', {}, label));
+      const h = box.querySelector('h3');
+      if (title) h.textContent = title; else h.remove();
+      box.prepend(k);
+    });
+  }
+
   // ---------- wiring ----------
   function drawProva() { drawResumo(); drawHist(); drawPodio(); drawEscaloes(); }
   function drawAll() {
@@ -986,17 +1034,24 @@
   const syncTipo = seg('f-tipo', 'tipo', drawAll);
   const syncGen = seg('f-gen', 'gen', () => { drawRitmo(); drawProva(); syncLegends(); });
 
-  // Phones: shortcut back to the filter once it has scrolled out of view.
+  // Phones: shortcut back to the filter, shown only while the sections it drives are on screen
+  // and the filter itself has scrolled away (not over the highlights, which it does not change).
   const jump = document.getElementById('jump'), filtro = document.getElementById('filtro');
-  new IntersectionObserver(([e]) => { jump.hidden = e.isIntersecting || e.boundingClientRect.top > 0; }).observe(filtro);
+  const seen = { filtro: true, explorar: true };
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => { seen[e.target.id] = e.isIntersecting; if (e.target === filtro) seen.filtroAbove = e.boundingClientRect.top < 0; });
+    jump.hidden = seen.filtro || !seen.filtroAbove || !seen.explorar;
+  });
+  io.observe(filtro); io.observe(document.getElementById('explorar'));
   jump.addEventListener('click', () => { filtro.querySelector('button').focus({ preventScroll: true }); window.scrollTo({ top: filtro.getBoundingClientRect().top + window.scrollY - 8, behavior: 'auto' }); });
 
   // Opening sentence for the whole page (all categories).
   document.getElementById('lede-global').replaceChildren(
     document.createTextNode('As três corridas registaram '), el('b', { class: 'num' }, int(sum(D.provas, 'com_tempo'))),
     document.createTextNode(' chegadas com tempo, contando corrida, caminhada e cadeiras de rodas, e '), el('b', { class: 'num' }, int(A.q1_varias_corridas.pessoas)),
-    document.createTextNode(' pessoas correram mais do que uma. Primeiro o placar de cada corrida; depois, as perguntas sobre estes resultados.'));
+    document.createTextNode(' pessoas correram mais do que uma. Primeiro o placar de cada corrida; depois, cinco destaques e mais perguntas sobre estes resultados.'));
   drawQuestions();
+  drawHighlights();
 
   // "Copy link" only makes sense when the page is served from a site, not opened as a file.
   if (/^https?:$/.test(location.protocol)) {
